@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-03-fullscreen-loss-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-03-stronger-bots-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -67,7 +67,7 @@ header{background:#050a05f2;padding:calc(env(safe-area-inset-top) + 5px) 8px 6px
 </style>
 </head>
 <body><nav style="position:sticky;top:0;z-index:10000;background:#0b1912;padding:10px;text-align:right"><a href="/" style="display:inline-block;color:#fbbf24;background:#0f172a;padding:10px 16px;border:1px solid #fbbf24;border-radius:10px;text-decoration:none;font-size:16px">⌂ صفحهٔ اول</a></nav>
-<div class="view-screen" id="welcome-screen"><div class="lang-container"><button class="lang-btn active" id="btn-fa" onclick="setAppLanguage('fa')">فارسی</button><button class="lang-btn" id="btn-en" onclick="setAppLanguage('en')">English</button><button class="lang-btn" id="btn-ar" onclick="setAppLanguage('ar')">العربية</button><button class="lang-btn" id="btn-tr" onclick="setAppLanguage('tr')">Türkçe</button><button class="lang-btn" id="btn-de" onclick="setAppLanguage('de')">Deutsch</button></div><div style="font-size:46px">♠</div><h1 class="brand-title" id="txt-title">شلم پیک</h1><p class="brand-sub" id="txt-subtitle">نسخهٔ اختصاصی شلم لاری با حکم ثابت پیک</p><div class="card-panel"><section class="rating-box" aria-label="امتیاز فردی و رتبهٔ کاربر"><div class="rating-name" id="rating-name">برای ثبت امتیاز، نام بازیکن را وارد کنید.</div><div class="rating-metrics"><div><strong id="rating-score">۰</strong><span>امتیاز فردی کل</span></div><div><strong id="rating-rank">—</strong><span>رتبه در این دستگاه</span></div></div><p class="rating-note" id="rating-summary"></p><p class="rating-note" id="rating-storage-note">رتبهٔ سراسری هنوز متصل نیست.</p><button class="btn-action btn-secondary" onclick="switchRatingUser()">انتخاب / تغییر بازیکن</button></section><span id="txt-diff-label" class="hint">سطح ربات‌ها:</span><div class="bot-level-container"><button class="bot-level-btn" id="btn-diff-easy" onclick="setAiDifficulty('easy')">ساده</button><button class="bot-level-btn active" id="btn-diff-medium" onclick="setAiDifficulty('medium')">متوسط</button><button class="bot-level-btn" id="btn-diff-hard" onclick="setAiDifficulty('hard')">قوی</button></div><button class="btn-action hidden" id="resume-game" onclick="resumeGame()">ادامهٔ بازی فعلی</button><button class="btn-action" id="txt-play4" onclick="openAuthOrLobby()">ورود به بازی (۴ نفره)</button><button class="btn-action btn-secondary" id="txt-custom-btn" onclick="openCustomizeScreen()">طرح پشت کارت</button><button class="btn-action btn-secondary" id="txt-play6" onclick="alert('نسخهٔ شش‌نفره هنوز پیاده‌سازی نشده است.')">شلم پیک (۶ نفره) - به‌زودی</button><button class="btn-action btn-outline" id="txt-rules-btn" onclick="openRulesModal()">راهنمای بازی و قوانین</button><button class="btn-action btn-feedback" id="txt-feedback-btn" onclick="openFeedbackModal()">✉ ارسال پیشنهاد به ادمین</button><div class="game-update"><button type="button" class="btn-action" id="game-update-btn" onclick="checkForGameUpdate()">↻ به‌روزرسانی بازی</button><p class="game-update-status" id="game-update-status" role="status" aria-live="polite"></p></div></div></div>
+<div class="view-screen" id="welcome-screen"><div class="lang-container"><button class="lang-btn active" id="btn-fa" onclick="setAppLanguage('fa')">فارسی</button><button class="lang-btn" id="btn-en" onclick="setAppLanguage('en')">English</button><button class="lang-btn" id="btn-ar" onclick="setAppLanguage('ar')">العربية</button><button class="lang-btn" id="btn-tr" onclick="setAppLanguage('tr')">Türkçe</button><button class="lang-btn" id="btn-de" onclick="setAppLanguage('de')">Deutsch</button></div><div style="font-size:46px">♠</div><h1 class="brand-title" id="txt-title">شلم پیک</h1><p class="brand-sub" id="txt-subtitle">نسخهٔ اختصاصی شلم لاری با حکم ثابت پیک</p><div class="card-panel"><section class="rating-box" aria-label="امتیاز فردی و رتبهٔ کاربر"><div class="rating-name" id="rating-name">برای ثبت امتیاز، نام بازیکن را وارد کنید.</div><div class="rating-metrics"><div><strong id="rating-score">۰</strong><span>امتیاز فردی کل</span></div><div><strong id="rating-rank">—</strong><span>رتبه در این دستگاه</span></div></div><p class="rating-note" id="rating-summary"></p><p class="rating-note" id="rating-storage-note">رتبهٔ سراسری هنوز متصل نیست.</p><button class="btn-action btn-secondary" onclick="switchRatingUser()">انتخاب / تغییر بازیکن</button></section><span id="txt-diff-label" class="hint">سطح ربات‌ها:</span><div class="bot-level-container"><button class="bot-level-btn" id="btn-diff-easy" onclick="setAiDifficulty('easy')">ساده</button><button class="bot-level-btn" id="btn-diff-medium" onclick="setAiDifficulty('medium')">متوسط</button><button class="bot-level-btn active" id="btn-diff-hard" onclick="setAiDifficulty('hard')">قوی</button></div><button class="btn-action hidden" id="resume-game" onclick="resumeGame()">ادامهٔ بازی فعلی</button><button class="btn-action" id="txt-play4" onclick="openAuthOrLobby()">ورود به بازی (۴ نفره)</button><button class="btn-action btn-secondary" id="txt-custom-btn" onclick="openCustomizeScreen()">طرح پشت کارت</button><button class="btn-action btn-secondary" id="txt-play6" onclick="alert('نسخهٔ شش‌نفره هنوز پیاده‌سازی نشده است.')">شلم پیک (۶ نفره) - به‌زودی</button><button class="btn-action btn-outline" id="txt-rules-btn" onclick="openRulesModal()">راهنمای بازی و قوانین</button><button class="btn-action btn-feedback" id="txt-feedback-btn" onclick="openFeedbackModal()">✉ ارسال پیشنهاد به ادمین</button><div class="game-update"><button type="button" class="btn-action" id="game-update-btn" onclick="checkForGameUpdate()">↻ به‌روزرسانی بازی</button><p class="game-update-status" id="game-update-status" role="status" aria-live="polite"></p></div></div></div>
 <div class="view-screen hidden" id="auth-screen"><h2 class="brand-title">نام بازیکن</h2><p class="brand-sub">نام فقط روی همین دستگاه ذخیره می‌شود.</p><div class="card-panel"><input id="username-input" class="input-field" placeholder="نام یا شناسهٔ شما" maxlength="30"><div id="auth-error" role="status"></div><button class="btn-action" onclick="registerNewUser()">تأیید و ورود</button><button class="btn-action btn-back" onclick="goBackToWelcome()">بازگشت به منو</button></div></div>
 <div class="view-screen hidden" id="lobby-screen"><h2 class="brand-title" style="font-size:24px">میز و ترکیب بازیکنان</h2><p class="brand-sub">سه بازیکن دیگر ربات‌اند؛ این انتخاب، نام ربات‌ها را تعیین می‌کند.</p><div class="card-panel"><strong style="color:var(--gold)">تیم اول</strong><div id="slot-p0-name"></div><select id="select-p2" class="input-field" aria-label="نام ربات یار"></select><strong style="color:var(--gold)">تیم حریف</strong><select id="select-p1" class="input-field" aria-label="نام ربات حریف اول"></select><select id="select-p3" class="input-field" aria-label="نام ربات حریف دوم"></select><button class="btn-action" onclick="startLobbyGame()">شروع مسابقه</button><button class="btn-action btn-back" onclick="goBackToWelcome()">بازگشت به منو</button></div></div>
 <div class="view-screen hidden" id="customize-screen"><h2 class="brand-title" style="font-size:24px">انتخاب طرح پشت کارت</h2><div class="card-panel"><div class="card-back-grid" id="card-back-options"></div><label class="btn-action btn-secondary" style="cursor:pointer">📷 انتخاب عکس شخصی<input type="file" id="custom-image-input" accept="image/*" style="display:none" onchange="handleCustomImageUpload(event)"></label><p class="hint">عکس انتخاب‌شده به سرور ارسال نمی‌شود.</p><button class="btn-action btn-back" onclick="goBackToWelcome()">بازگشت به منو</button></div></div>
@@ -85,7 +85,7 @@ var storageFallback=Object.create(null);
 function safeGet(key,fallback){try{var v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return Object.prototype.hasOwnProperty.call(storageFallback,key)?storageFallback[key]:fallback;}}
 function safeSet(key,value){storageFallback[key]=value;try{localStorage.setItem(key,value);return true;}catch(e){return false;}}
 function safeUsers(){try{var v=JSON.parse(safeGet('shelem_all_users','["مهدی","رضا","سینا"]'));return Array.isArray(v)?v.filter(function(s){return typeof s==='string'&&s.trim();}):['مهدی','رضا','سینا'];}catch(e){return ['مهدی','رضا','سینا'];}}
-var registeredUsers=safeUsers(),currentUser=safeGet('shelem_current_user',''),curLang='fa',aiDifficulty='medium';
+var registeredUsers=safeUsers(),currentUser=safeGet('shelem_current_user',''),curLang='fa',aiDifficulty='hard';
 var I18N={
 fa:{dir:'rtl',title:'شلم پیک',subtitle:'نسخهٔ اختصاصی شلم لاری با حکم ثابت پیک',play4:'ورود به بازی (۴ نفره)',play6:'شلم پیک (۶ نفره) - به‌زودی',rulesBtn:'راهنمای بازی و قوانین',customizeBtn:'طرح پشت کارت',feedbackBtn:'✉ ارسال پیشنهاد به ادمین',diffLabel:'سطح ربات‌ها:',diffEasy:'ساده',diffMed:'متوسط',diffHard:'قوی',team0:'تیم ما',team1:'تیم حریف'},
 en:{dir:'ltr',title:'Shelem Peak',subtitle:'Shelem Lari with fixed Spade trump',play4:'Play Game (4 Players)',play6:'6 Players — Coming Soon',rulesBtn:'Game Rules',customizeBtn:'Card Back Design',feedbackBtn:'✉ Feedback',diffLabel:'Bot difficulty:',diffEasy:'Easy',diffMed:'Medium',diffHard:'Hard',team0:'Our Team',team1:'Opponents'},
@@ -189,9 +189,41 @@ function startTurnTimer(){clearInterval(turnTimerInterval);turnCountdown=15;text
 function sortPlayerHand(hand){var weights={SPADES:4,HEARTS:3,CLUBS:2,DIAMONDS:1};function weight(c){return c.type==='colorJoker'?6:c.type==='blackJoker'?5:weights[c.suit];}return hand.sort(function(a,b){return weight(b)-weight(a)||b.rank-a.rank;});}
 function createFreshDeck(){var deck=[];['SPADES','HEARTS','DIAMONDS','CLUBS'].forEach(function(suit){for(var r=2;r<=14;r++){if((suit==='HEARTS'||suit==='DIAMONDS')&&r===2)continue;deck.push({id:suit+'_'+r,suit:suit,rank:r,type:'standard'});}});deck.push({id:'JOKER_BLACK',suit:null,rank:98,type:'blackJoker'},{id:'JOKER_COLOR',suit:null,rank:99,type:'colorJoker'});for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t;}return deck;}
 function startLobbyGame(){var p2=el('select-p2').value,p1=el('select-p1').value,p3=el('select-p3').value;if(!p2||!p1||!p3||p2===p1||p2===p3||p1===p3){alert('برای هر جایگاه یک نام متفاوت انتخاب کنید.');return;}clearWork();state.teamScores=[0,0];state.teamEights=[0,0];state.matchWinner=null;state.dealer=0;state.roundNumber=0;state.players[0].name=currentUser||'شما';state.players[1].name=p1;state.players[2].name=p2;state.players[3].name=p3;for(var i=1;i<4;i++)text('pname-'+i,state.players[i].name);hideScreens();startNewRoundCycle();}
-function startNewRoundCycle(){clearWork();state.paused=false;state.moveLocked=false;el('round-report-modal').classList.add('hidden');var deck=createFreshDeck();for(var i=0;i<4;i++){state.players[i].hand=sortPlayerHand(deck.slice(i*13,(i+1)*13));state.players[i].bid=0;state.players[i].tricks=0;}state.roundNumber++;state.repeatDeal=false;state.noPlayPersonal=null;state.personalScoreRecorded=false;state.blackJokerPlayed=false;state.trick=[];state.leadSuit=null;state.phase='bidding';state.currentTurn=0;state.tempUserBid=state.rules.minBid;state.matchWinner=null;renderView();runBiddingRoutine();}
+function startNewRoundCycle(){clearWork();state.paused=false;state.moveLocked=false;el('round-report-modal').classList.add('hidden');var deck=createFreshDeck();for(var i=0;i<4;i++){state.players[i].hand=sortPlayerHand(deck.slice(i*13,(i+1)*13));state.players[i].bid=0;state.players[i].tricks=0;}state.roundNumber++;state.repeatDeal=false;state.noPlayPersonal=null;state.personalScoreRecorded=false;state.blackJokerPlayed=false;state.botPlayed=[];state.trick=[];state.leadSuit=null;state.phase='bidding';state.currentTurn=0;state.tempUserBid=state.rules.minBid;state.matchWinner=null;renderView();runBiddingRoutine();}
 function runBiddingRoutine(){if(state.paused||state.phase!=='bidding')return;renderView();if(state.currentTurn===0){el('bid-controller').style.display='flex';text('bid-val-num',state.tempUserBid);startTurnTimer();}else{el('bid-controller').style.display='none';var idx=state.currentTurn;schedule(function(){if(state.phase!=='bidding'||state.currentTurn!==idx)return;state.players[idx].bid=calculateBotBid(state.players[idx]);advanceBiddingTurn();},500);}}
-function calculateBotBid(p){var estimate=0,spades=p.hand.filter(function(c){return c.suit==='SPADES';}),aces=p.hand.filter(function(c){return c.type==='standard'&&c.rank===14&&c.suit!=='SPADES';});p.hand.forEach(function(c){if(c.type==='colorJoker')estimate+=.95;else if(c.type==='blackJoker')estimate+=.75;else if(c.suit==='SPADES')estimate+=c.rank===14?1:c.rank===13?.85:c.rank===12?.7:c.rank===11?.6:.4;});estimate+=aces.length*.8+Math.max(0,spades.length-3)*.3;var bid=Math.floor(estimate+(aiDifficulty==='hard'?.65:aiDifficulty==='easy'?-.5:.3)),partner=state.players[(p.id+2)%4];if(partner.bid>=state.rules.minBid){var needed=8-partner.bid;if(needed>=state.rules.minBid&&needed<=estimate+.65)bid=Math.max(bid,needed);}return Math.max(state.rules.minBid,Math.min(13,bid));}
+function estimateStrongBotTricks(hand){
+ var standard=hand.filter(function(c){return c.type==='standard';});
+ var trump=standard.filter(function(c){return c.suit==='SPADES';}).sort(function(a,b){return b.rank-a.rank;});
+ var black=hand.some(function(c){return c.type==='blackJoker';}),colour=hand.some(function(c){return c.type==='colorJoker';});
+ var power=trump.reduce(function(n,c){return n+(c.rank>=11?({14:1,13:.88,12:.75,11:.64}[c.rank]):.38+(c.rank-2)*.018);},0);
+ power+=Math.max(0,trump.length-3)*.33+(black?.68:0)+(colour?(black?1:.86):0);
+ ['HEARTS','DIAMONDS','CLUBS'].forEach(function(suit){
+  var cards=standard.filter(function(c){return c.suit===suit;}),ace=cards.some(function(c){return c.rank===14;}),king=cards.some(function(c){return c.rank===13;});
+  power+=(ace?.89:0)+(king?(ace?.67:cards.length>=2?.29:.11):0);
+  if(ace&&king&&cards.some(function(c){return c.rank===12;}))power+=.38;
+  if(trump.length>=3&&cards.length<=1)power+=cards.length===0?.34:.17;
+ });
+ return power;
+}
+function calculateBotBid(p){
+ var estimate=0,spades=p.hand.filter(function(c){return c.suit==='SPADES';}),aces=p.hand.filter(function(c){return c.type==='standard'&&c.rank===14&&c.suit!=='SPADES';});
+ p.hand.forEach(function(c){if(c.type==='colorJoker')estimate+=.95;else if(c.type==='blackJoker')estimate+=.75;else if(c.suit==='SPADES')estimate+=c.rank===14?1:c.rank===13?.85:c.rank===12?.7:c.rank===11?.6:.4;});
+ estimate+=aces.length*.8+Math.max(0,spades.length-3)*.3;
+ var partner=state.players[(p.id+2)%4],hard=aiDifficulty==='hard';
+ if(hard)estimate=estimateStrongBotTricks(p.hand)*0.85;
+ // Risk is situational: chase a comeback with a playable hand, never with a weak one.
+ var behind=state.teamScores[1-p.team]-state.teamScores[p.team];
+ var comeback=hard&&behind>=80&&estimate>=2.65?.42:0;
+ var bid=Math.floor(estimate+(hard?.65+comeback:aiDifficulty==='easy'?-.5:.3));
+ if(partner.bid>=state.rules.minBid){
+  var needed=state.rules.eightThreshold-partner.bid;
+  if(state.rules.enableEight&&needed>=state.rules.minBid&&needed<=estimate+(hard?.28+comeback*.5:.65))bid=Math.max(bid,needed);
+  // Only chase the 200-point exact-ten contract on credible holdings.
+  var toTen=10-partner.bid;
+  if(hard&&toTen>bid&&toTen<=estimate+.18+comeback*.6&&estimate>=3.9)bid=toTen;
+ }
+ return Math.max(state.rules.minBid,Math.min(13,bid));
+}
 function changeBidStep(delta){if(state.phase!=='bidding'||state.currentTurn!==0)return;state.tempUserBid=Math.max(state.rules.minBid,Math.min(13,state.tempUserBid+delta));text('bid-val-num',state.tempUserBid);}
 function confirmUserBid(){if(state.paused||state.phase!=='bidding'||state.currentTurn!==0||state.players[0].bid||!Number.isInteger(state.tempUserBid)||state.tempUserBid<state.rules.minBid||state.tempUserBid>13)return;clearInterval(turnTimerInterval);turnTimerInterval=null;state.players[0].bid=state.tempUserBid;el('bid-controller').style.display='none';advanceBiddingTurn();}
 function advanceBiddingTurn(){state.currentTurn=(state.currentTurn+1)%4;if(state.players.every(function(p){return Number.isInteger(p.bid)&&p.bid>=state.rules.minBid&&p.bid<=13;})){finishBidding();}else runBiddingRoutine();}
@@ -202,9 +234,103 @@ function getLegalMoves(idx){var p=state.players[idx];if(!p||!p.hand.length||blac
 function triggerRoundPlay(){if(state.paused||state.phase!=='playing'||state.moveLocked){renderView();return;}if(enforceBlackJokerDeadline(state.currentTurn))return;renderView();var idx=state.currentTurn,p=state.players[idx];if(p.isBot)schedule(function(){if(state.phase!=='playing'||state.currentTurn!==idx||state.moveLocked)return;var moves=getLegalMoves(idx);var card=selectSmartBotCard(idx,moves);if(!card){showRuntimeError('هیچ حرکت مجازی پیدا نشد؛ قواعد یا وضعیت بازی را بررسی کنید.');return;}executeMove(idx,card);},900);else startTurnTimer();}
 function evaluateCardDominance(a,b,lead){function power(c){if(c.type==='colorJoker')return 1000;if(c.type==='blackJoker')return 900;if(c.suit==='SPADES')return 100+c.rank;if(c.suit===lead)return c.rank;return 0;}return power(a)-power(b);}
 function trickWinner(trick){var w=trick[0];for(var i=1;i<trick.length;i++)if(evaluateCardDominance(trick[i].card,w.card,state.leadSuit)>0)w=trick[i];return w;}
-function selectSmartBotCard(idx,moves){if(!moves.length)return null;var p=state.players[idx],black=moves.find(function(c){return c.type==='blackJoker';});if(black&&p.hand.length<=4&&state.trick.length)return black;if(aiDifficulty==='easy')return moves[Math.floor(Math.random()*moves.length)];function cost(c){return c.type==='colorJoker'?1000:c.type==='blackJoker'?900:c.suit==='SPADES'?100+c.rank:c.rank;}var sorted=moves.slice().sort(function(a,b){return cost(a)-cost(b);});if(!state.trick.length){var ace=sorted.find(function(c){return c.type==='standard'&&c.rank===14&&c.suit!=='SPADES';});return aiDifficulty==='hard'&&ace?ace:sorted[0];}var winner=trickWinner(state.trick);if(state.players[winner.playerId].team===p.team)return sorted[0];return sorted.find(function(c){return evaluateCardDominance(c,winner.card,state.leadSuit)>0;})||sorted[0];}
+function strongBotCard(idx,sorted){
+ var p=state.players[idx],lead=state.leadSuit,turns=state.trick,holding=p.hand,known=Object.create(null),voids=[{},{},{},{}];
+ holding.forEach(function(c){known[c.id]=true;});
+ function observe(entry,suit){
+  var c=entry.card;known[c.id]=true;
+  // Jokers may be played while following suit, so reveal no void.
+  if(suit&&c.type==='standard'&&c.suit!==suit)voids[entry.playerId][suit]=true;
+ }
+ (state.botPlayed||[]).forEach(function(entry){observe(entry,entry.lead);});
+ turns.forEach(function(entry){observe(entry,lead);});
+ var unseen=[];
+ ['SPADES','HEARTS','DIAMONDS','CLUBS'].forEach(function(s){
+  for(var r=2;r<=14;r++){
+   if(r===2&&(s==='HEARTS'||s==='DIAMONDS'))continue;
+   var id=s+'_'+r;if(!known[id])unseen.push({id:id,suit:s,rank:r,type:'standard'});
+  }
+ });
+ if(!known.JOKER_BLACK)unseen.push({id:'JOKER_BLACK',type:'blackJoker'});
+ if(!known.JOKER_COLOR)unseen.push({id:'JOKER_COLOR',type:'colorJoker'});
+ var enemies=[];
+ for(var step=1;step<4-turns.length;step++){var seat=(idx+step)%4;if(seat%2!==p.team)enemies.push(seat);}
+ function confidence(card,suit){
+  if(!enemies.length)return 1;
+  var follows=unseen.filter(function(c){return c.type==='standard'&&c.suit===suit;}).length;
+  return enemies.reduce(function(chance,seat){
+   var survival=1,voidOf=voids[seat];
+   unseen.forEach(function(c){
+    if(evaluateCardDominance(c,card,suit)<=0) return;
+    var weight=0;
+    if(c.type==='blackJoker')weight=.28;
+    else if(c.type==='colorJoker')weight=state.blackJokerPlayed||card.type==='blackJoker'||holding.length===1?.28:.06;
+    else if(!voidOf[c.suit]){
+     if(c.suit===suit)weight=.30;
+     else if(c.suit==='SPADES')weight=voidOf[suit]?.34:.30*Math.pow(.73,follows);
+    }
+    survival*=1-weight;
+   });
+   return chance*survival;
+  },1);
+ }
+ function discard(){
+  var nontrump=sorted.filter(function(c){return c.type==='standard'&&c.suit!=='SPADES';});
+  if(!nontrump.length)return sorted[0];
+  return nontrump.slice().sort(function(a,b){
+   function value(c){var count=holding.filter(function(x){return x.suit===c.suit;}).length;
+    var boss=!unseen.some(function(x){return x.suit===c.suit&&x.rank>c.rank;});
+    return c.rank+(boss&&c.rank>=9?7:0)+(c.rank<=10?count*3:0);
+   }return value(a)-value(b);
+  })[0];
+ }
+ var winner=turns.length?trickWinner(turns):null,partnerLeads=winner&&winner.playerId%2===p.team;
+ var stats=teamStats(p.team),remaining=Math.max(1,holding.length),need=Math.max(0,stats.bid-stats.won);
+ var urgency=need/remaining;
+ if(!winner){
+  var aces=sorted.filter(function(c){return c.type==='standard'&&c.suit!=='SPADES'&&c.rank===14;});
+  var bosses=sorted.filter(function(c){
+   return c.type==='standard'&&c.suit!=='SPADES'&&c.rank>=10&&
+    !unseen.some(function(x){return x.suit===c.suit&&x.rank>c.rank;});
+  });
+  var choose=aces.length?aces:bosses;
+  if(choose.length){
+   var leadCard=choose.slice().sort(function(a,b){return confidence(b,b.suit)-confidence(a,a.suit);})[0];
+   if(aces.length||confidence(leadCard,leadCard.suit)>=.45)return leadCard;
+  }
+  return discard();
+ }
+ var winning=sorted.filter(function(c){return evaluateCardDominance(c,winner.card,lead)>0;});
+ if(partnerLeads){
+  // When the partner is ahead, only cover a clearly exposed winner.
+  if(!enemies.length||!winning.length||urgency<.52)return discard();
+  var baseline=confidence(winner.card,lead);
+  if(baseline>=.36)return discard();
+  return winning.find(function(c){return c.type==='standard'&&confidence(c,lead)>=baseline+.58;})||discard();
+ }
+ if(!winning.length)return discard();
+ var lowest=winning[0];
+ if(!enemies.length||urgency<.61||lowest.type!=='standard')return lowest;
+ var floor=confidence(lowest,lead);
+ if(floor>.40)return lowest;
+ // Prefer the smallest upgrade that prevents a likely overtake.
+ return winning.find(function(c){return c.type==='standard'&&confidence(c,lead)>=floor+.54;})||lowest;
+}
+function selectSmartBotCard(idx,moves){
+ if(!moves.length)return null;
+ var p=state.players[idx],black=moves.find(function(c){return c.type==='blackJoker';});
+ if(black&&p.hand.length<=4&&state.trick.length)return black;
+ if(aiDifficulty==='easy')return moves[Math.floor(Math.random()*moves.length)];
+ function cost(c){return c.type==='colorJoker'?1000:c.type==='blackJoker'?900:c.suit==='SPADES'?100+c.rank:c.rank;}
+ var sorted=moves.slice().sort(function(a,b){return cost(a)-cost(b);});
+ if(aiDifficulty==='hard')return strongBotCard(idx,sorted);
+ if(!state.trick.length)return sorted[0];
+ var winner=trickWinner(state.trick);
+ if(state.players[winner.playerId].team===p.team)return sorted[0];
+ return sorted.find(function(c){return evaluateCardDominance(c,winner.card,state.leadSuit)>0;})||sorted[0];
+}
 function userPickCard(id){if(state.paused||state.moveLocked||state.phase!=='playing'||state.currentTurn!==0)return;var card=state.players[0].hand.find(function(c){return c.id===id;});if(card)executeMove(0,card);}
-function executeMove(idx,card){if(state.paused||state.moveLocked||state.phase!=='playing'||idx!==state.currentTurn||!card)return false;var p=state.players[idx];if(enforceBlackJokerDeadline(idx))return false;if(!getLegalMoves(idx).some(function(c){return c.id===card.id;}))return false;var hasBlack=p.hand.some(function(c){return c.type==='blackJoker';});clearInterval(turnTimerInterval);turnTimerInterval=null;if(hasBlack&&p.hand.length<=3&&card.type!=='blackJoker'){applyBlackJokerPenalty(p.team,idx,'در آخرین فرصت، با سه برگ باقی‌مانده و پس از شروع بازیکن دیگر، برگ دیگری به‌جای جوکر سیاه بازی کرده است.');return false;}p.hand=p.hand.filter(function(c){return c.id!==card.id;});if(card.type==='blackJoker')state.blackJokerPlayed=true;if(!state.trick.length)state.leadSuit=card.type==='standard'?card.suit:state.rules.jokerLeadSuit;state.trick.push({playerId:idx,card:card});if(state.trick.length===4){state.moveLocked=true;renderView();schedule(settleTrickWinner,1000);}else{state.currentTurn=(idx+1)%4;triggerRoundPlay();}return true;}
+function executeMove(idx,card){if(state.paused||state.moveLocked||state.phase!=='playing'||idx!==state.currentTurn||!card)return false;var p=state.players[idx];if(enforceBlackJokerDeadline(idx))return false;if(!getLegalMoves(idx).some(function(c){return c.id===card.id;}))return false;var hasBlack=p.hand.some(function(c){return c.type==='blackJoker';});clearInterval(turnTimerInterval);turnTimerInterval=null;if(hasBlack&&p.hand.length<=3&&card.type!=='blackJoker'){applyBlackJokerPenalty(p.team,idx,'در آخرین فرصت، با سه برگ باقی‌مانده و پس از شروع بازیکن دیگر، برگ دیگری به‌جای جوکر سیاه بازی کرده است.');return false;}p.hand=p.hand.filter(function(c){return c.id!==card.id;});if(card.type==='blackJoker')state.blackJokerPlayed=true;if(!state.trick.length)state.leadSuit=card.type==='standard'?card.suit:state.rules.jokerLeadSuit;state.trick.push({playerId:idx,card:card});if(!state.serverMode)(state.botPlayed||(state.botPlayed=[])).push({playerId:idx,card:card,lead:state.leadSuit});if(state.trick.length===4){state.moveLocked=true;renderView();schedule(settleTrickWinner,1000);}else{state.currentTurn=(idx+1)%4;triggerRoundPlay();}return true;}
 function settleTrickWinner(){if(state.paused||state.phase!=='playing'||state.trick.length!==4)return;var winner=trickWinner(state.trick);state.players[winner.playerId].tricks++;state.currentTurn=winner.playerId;state.trick=[];state.leadSuit=null;state.moveLocked=false;if(state.players.every(function(p){return p.hand.length===0;}))completeRoundScoring();else triggerRoundPlay();}
 function teamStats(team){return state.players.filter(function(p){return p.team===team;}).reduce(function(a,p){a.bid+=p.bid;a.won+=p.tricks;return a;},{bid:0,won:0});}
 function computeScore(bid,won){if(won<bid)return -10*bid;return (bid===10?200:10*bid)+(won-bid);}
@@ -269,7 +395,7 @@ function updateMatchCeremony(winner){
  if(win)startMatchFireworks();
 }
 function openReportModal(title,content){clearWork();state.phase='ended';state.moveLocked=false;el('bid-controller').style.display='none';text('report-title',title);el('report-body').innerHTML=content;text('next-round-btn',state.matchWinner===null?'دور بعدی':'مسابقهٔ جدید');el('round-report-modal').classList.remove('hidden');renderView();updateMatchCeremony(state.matchWinner);}
-function nextRoundOrMatch(){updateMatchCeremony(null);if(state.repeatDeal)state.roundNumber--;if(state.matchWinner!==null){state.teamScores=[0,0];state.teamEights=[0,0];state.roundNumber=0;state.dealer=0;state.players.forEach(function(p){p.personalTotal=0;});}startNewRoundCycle();}
+function nextRoundOrMatch(){updateMatchCeremony(null);if(state.repeatDeal)state.roundNumber--;if(state.matchWinner!==null){setAiDifficulty('hard');state.teamScores=[0,0];state.teamEights=[0,0];state.roundNumber=0;state.dealer=0;state.players.forEach(function(p){p.personalTotal=0;});}startNewRoundCycle();}
 function getJokerSvg(isColor){var h=isColor?'#f59e0b':'#475569',k=isColor?'#eab308':'#64748b',s=isColor?'#991b1b':'#0f172a',t=isColor?'#b91c1c':'#1e293b';return '<svg viewBox="0 0 100 160" aria-hidden="true"><path d="M35,42 Q40,15 15,22 Q30,30 38,45 Z" fill="'+h+'" stroke="'+s+'" stroke-width="2"/><circle cx="15" cy="22" r="4" fill="#b91c1c"/><path d="M35,38 Q50,22 62,40 Z" fill="'+t+'"/><circle cx="50" cy="48" r="14" fill="#fff" stroke="'+s+'" stroke-width="2"/><circle cx="45" cy="46" r="1.5" fill="#000"/><circle cx="55" cy="46" r="1.5" fill="#000"/><path d="M44,53 Q50,59 56,53" fill="none" stroke="#b91c1c" stroke-width="2"/><path d="M36,60 Q50,70 64,60 Q50,65 36,60 Z" fill="'+h+'" stroke="'+s+'"/><path d="M38,62 L62,62 L58,95 L42,95 Z" fill="#fff" stroke="'+s+'" stroke-width="2"/><path d="M39,70 L61,70 M40,78 L60,78 M41,86 L59,86" stroke="'+t+'" stroke-width="3"/><path d="M35,95 Q50,110 65,95 L68,105 L50,115 L32,105 Z" fill="'+k+'" stroke="'+s+'" stroke-width="2"/><path d="M38,65 Q20,75 22,95 Q25,85 36,75 M62,65 Q80,50 78,35 Q73,45 60,72" fill="'+t+'"/><path d="M42,105 Q35,130 46,145 M58,105 Q70,120 62,135" stroke="'+t+'" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M46,145 Q36,148 32,143 M62,135 Q70,140 76,134" stroke="'+s+'" stroke-width="3" fill="none"/><circle cx="32" cy="143" r="3" fill="#b91c1c"/><circle cx="76" cy="134" r="3" fill="#b91c1c"/></svg>';}
 function cardLabel(c){if(c.type!=='standard')return c.type==='blackJoker'?'جوکر سیاه':'جوکر رنگی';return ({14:'آس',13:'شاه',12:'بی‌بی',11:'سرباز'}[c.rank]||c.rank)+' '+SUIT_NAMES[c.suit];}
 function buildCardVisual(card,isHand,isLegal){var node=document.createElement(isHand?'button':'div');node.className='playing-card';if(isHand){node.type='button';node.dataset.cardId=card.id;node.setAttribute('aria-label',cardLabel(card));node.disabled=state.phase!=='playing'||state.currentTurn!==0||state.moveLocked||state.paused||!isLegal;if(node.disabled&&state.phase==='playing')node.classList.add('disabled');}if(card.type==='standard'){if(card.suit==='HEARTS'||card.suit==='DIAMONDS')node.classList.add('red');var rank={14:'A',13:'K',12:'Q',11:'J'}[card.rank]||card.rank;node.innerHTML='<span class="rank-top">'+rank+'</span><span class="card-suit">'+SUIT_ICONS[card.suit]+'</span><span class="rank-bottom">'+rank+'</span>';}else{node.classList.add('joker-card');if(card.type==='colorJoker')node.classList.add('red');node.innerHTML='<span class="joker-word">JOKER</span><span class="joker-art">'+getJokerSvg(card.type==='colorJoker')+'</span><span class="joker-label">'+(card.type==='blackJoker'?'سیاه':'رنگی')+'</span>';}return node;}

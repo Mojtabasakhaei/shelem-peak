@@ -32,3 +32,71 @@ for (const file of ['engine-source.html','../index.html','public/offline.html'])
   assert.deepEqual(Array.from(s.teamEights),[0,0]);
  });
 }
+
+test('hard is the default, with a manual choice preserved within the current match',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file);
+  assert.equal(c.aiDifficulty,'hard');
+  c.setAiDifficulty('easy');c.nextRoundOrMatch();
+  assert.equal(c.aiDifficulty,'easy');
+  c.state.matchWinner=1;c.nextRoundOrMatch();
+  assert.equal(c.aiDifficulty,'hard');
+  assert.match(fs.readFileSync(file,'utf8'),/class="bot-level-btn active" id="btn-diff-hard"/);
+ }
+});
+
+test('hard takes supported contracts more often but leaves weak deals at the minimum',()=>{
+ for(const file of ['engine-source.html','../index.html','public/offline.html']){
+  const c=engine(file),p=c.state.players[2];
+  let seed=127117;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+  const cards=Array.from(c.createFreshDeck()).sort((a,b)=>a.id.localeCompare(b.id));
+  let hardTotal=0,mediumTotal=0;let harder=0,moreRiskWhenBehind=0;
+  for(let n=0;n<160;n++){
+   const deck=cards.slice();
+   for(let i=deck.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+   p.hand=deck.slice(0,13);c.state.players[0].bid=2+n%5;
+   c.aiDifficulty='hard';const hard=c.calculateBotBid(p);
+   c.state.teamScores=[90,220];const chasing=c.calculateBotBid(p);
+   assert(chasing>=hard);if(chasing>hard)moreRiskWhenBehind++;
+   c.state.teamScores=[0,0];
+   c.aiDifficulty='medium';const medium=c.calculateBotBid(p);
+   hardTotal+=hard;mediumTotal+=medium;if(hard>medium)harder++;
+   assert(hard>=2&&hard<=13);
+  }
+  assert(hardTotal>mediumTotal&&harder>=24&&moreRiskWhenBehind>=20);
+  p.hand=cards.filter(x=>x.type==='standard'&&x.suit!=='SPADES'&&x.rank<9).slice(0,13);
+  c.aiDifficulty='hard';assert.equal(c.calculateBotBid(p),2);
+ }
+});
+
+test('hard promotes bosses from seen cards, preserves partner winners and honors joker deadline',()=>{
+ const c=engine('../index.html'),s=c.state,p=s.players[0];c.aiDifficulty='hard';
+ const make=(s,r)=>card(s+'_'+r,'standard',s,r);
+ const h13=make('HEARTS',13),h3=make('HEARTS',3),d13=make('DIAMONDS',13),s4=make('SPADES',4),black=card('JOKER_BLACK','blackJoker',null,98);
+ p.hand=[h13,h3,d13,s4];s.phase='playing';s.trick=[];s.leadSuit=null;
+ s.botPlayed=[{playerId:3,card:make('HEARTS',14),lead:'HEARTS'},{playerId:1,card:card('JOKER_BLACK','blackJoker',null,98),lead:'CLUBS'},{playerId:1,card:card('JOKER_COLOR','colorJoker',null,99),lead:'DIAMONDS'}];
+ assert.equal(c.selectSmartBotCard(0,c.getLegalMoves(0)).id,h13.id);
+ s.leadSuit='HEARTS';
+ s.trick=[{playerId:1,card:make('HEARTS',5)},{playerId:2,card:make('HEARTS',12)},{playerId:3,card:make('HEARTS',9)}];
+ assert.equal(c.selectSmartBotCard(0,c.getLegalMoves(0)).id,h3.id);
+ p.hand=[black,h13,h3];assert.equal(c.selectSmartBotCard(0,c.getLegalMoves(0)).id,black.id);
+});
+
+test('hard bots follow the legal move set throughout full rounds without inspecting hidden hands',()=>{
+ const c=engine('../index.html'),s=c.state;c.aiDifficulty='hard';c.recordPersonalRound=()=>null;c.openReportModal=()=>{s.phase='ended';};
+ for(let trial=0;trial<24;trial++){
+  c.startNewRoundCycle();s.teamScores=[0,0];s.teamEights=[0,0];s.players.forEach(p=>{p.bid=c.calculateBotBid(p);});
+  s.phase='playing';s.currentTurn=trial%4;
+  let moves=0;
+  while(s.phase==='playing'&&moves<52){
+   const seat=s.currentTurn;if(c.enforceBlackJokerDeadline(seat))break;
+   const legal=c.getLegalMoves(seat);
+   const other=s.players[(seat+1)%4],saved=other.hand;
+   Object.defineProperty(other,'hand',{configurable:true,get(){throw Error('opponent hand access');}});
+   let move;try{move=c.selectSmartBotCard(seat,legal);}finally{Object.defineProperty(other,'hand',{configurable:true,writable:true,value:saved});}
+   assert(legal.some(x=>x.id===move?.id));assert(c.executeMove(seat,move));moves++;
+   if(s.trick.length===4)c.settleTrickWinner();
+  }
+  assert.equal(s.phase,'ended');assert.equal(s.botPlayed.length,moves);
+ }
+});
