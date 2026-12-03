@@ -56,7 +56,7 @@ export function createServer(){return http.createServer((req,res)=>{serial(async
  const file={'/':'public/home.html','/online':'public/index.html','/offline':'public/offline.html','/sw.js':'public/sw.js'}[url.pathname];
  res.writeHead(200,{'Content-Type':url.pathname==='/sw.js'?'text/javascript; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(fs.readFileSync(root+file));return;
  }
- if(url.pathname==='/health'){send(200,{ok:true,release:'2026-10-13-rules-v3'});return;}
+ if(url.pathname==='/health'){send(200,{ok:true,release:'2026-12-03-ten-trick-scoring-v1'});return;}
  if(req.method==='GET'&&url.pathname==='/api/state'){const {room,seat}=identify(req);send(200,view(room,seat));return;}
  if(req.method!=='POST')fail('مسیر پیدا نشد.',404);
  // Same-origin browser requests only. No cross-site cookie authentication.
