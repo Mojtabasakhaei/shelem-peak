@@ -226,6 +226,159 @@ function strongBotCard(idx,sorted){
  // Prefer the smallest upgrade that prevents a likely overtake.
  return winning.find(function(c){return c.type==='standard'&&confidence(c,lead)>=floor+.54;})||lowest;
 }
+// Look ahead from public play, never from the other players' actual cards.
+// Cards use compact IDs inside the simulation (13 per suit, then the jokers).
+var botSuits=['SPADES','HEARTS','DIAMONDS','CLUBS'];
+function botCardCode(c){
+ if(c.type==='blackJoker')return 52;
+ if(c.type==='colorJoker')return 53;
+ return botSuits.indexOf(c.suit)*13+c.rank-2;
+}
+function botWorldSampler(idx,holding,turns){
+ var count=[holding.length,holding.length,holding.length,holding.length],voidMask=[0,0,0,0];
+ var known=new Set(holding.map(botCardCode)), key=2166136261;
+ var seen=new Set();
+ function observe(entry,lead){
+  var c=botCardCode(entry.card),s=botSuits.indexOf(lead);
+  if(seen.has(c))return;
+  seen.add(c);known.add(c);key=Math.imul(key^(c*4+entry.playerId),16777619);
+  if(c<52&&s>=0&&Math.floor(c/13)!==s)voidMask[entry.playerId]|=1<<s;
+ }
+ (state.botPlayed||[]).forEach(function(e){observe(e,e.lead);});
+ turns.forEach(function(e){observe(e,state.leadSuit);count[e.playerId]--;});
+ if(seen.size!==4*(13-holding.length)+turns.length)return null;
+ count[idx]=0; holding.map(botCardCode).sort(function(a,b){return a-b;}).forEach(function(c){key=Math.imul(key^c,16777619);});
+ key=(key^idx)>>>0||1;
+ function rand(){key^=key<<13;key^=key>>>17;key^=key<<5;return (key>>>0)/4294967296;}
+ var rest=[];
+ for(var c=0;c<54;c++){
+  if(c===13||c===26||known.has(c))continue;
+  var mask=0,s=Math.floor(c/13);
+  for(var p=0;p<4;p++)if(p!==idx&&(c>=52||!(voidMask[p]&(1<<s))))mask|=1<<p;
+  if(!mask)return null;
+  rest.push({card:c,mask:mask});
+ }
+ if(rest.length!==count.reduce(function(a,b){return a+b;},0))return null;
+ rest.sort(function(a,b){
+  function n(x){return (x&1)+((x>>1)&1)+((x>>2)&1)+((x>>3)&1);}
+  return n(a.mask)-n(b.mask)||a.card-b.card;
+ });
+ // Count legal completions by seat capacity. Weighted draws are uniform among
+ // deals consistent with the publicly established voids and card counts.
+ var cache=new Map();
+ function ways(i,cap){
+  if(i===rest.length)return 1;
+  var k=cap[0]+8*cap[1]+64*cap[2]+512*cap[3];
+  if(cache.has(k))return cache.get(k);
+  var total=0,m=rest[i].mask;
+  for(var p=0;p<4;p++)if(cap[p]&&(m&(1<<p))){cap[p]--;total+=ways(i+1,cap);cap[p]++;}
+  cache.set(k,total);return total;
+ }
+ if(!ways(0,count))return null;
+ return function(){
+  var cap=count.slice(),hands=[[],[],[],[]];hands[idx]=holding.map(botCardCode);
+  for(var i=0;i<rest.length;i++){
+   var m=rest[i].mask,x=rand()*ways(i,cap);
+   for(var p=0;p<4;p++)if(cap[p]&&(m&(1<<p))){
+    cap[p]--;var n=ways(i+1,cap);
+    if(x<n){hands[p].push(rest[i].card);break;}
+    x-=n;cap[p]++;
+   }
+  }
+  return hands;
+ };
+}
+function botProjectedCard(idx,options,fallback){
+ var p=state.players[idx],holding=p.hand,turns=state.trick;
+ if(holding.length>6||holding.length<2||options.length<2)return fallback;
+ var sample=botWorldSampler(idx,holding,turns);if(!sample)return fallback;
+ var team=p.team, scores=state.teamScores, eights=state.teamEights, rules=state.rules;
+ var ours=teamStats(team),theirs=teamStats(1-team),target=rules.targetScore;
+ var bids=[];bids[team]=ours.bid;bids[1-team]=theirs.bid;
+ var startWon=[];startWon[team]=ours.won;startWon[1-team]=theirs.won;
+ var startLead=botSuits.indexOf(state.leadSuit);
+ function utility(won,violation){
+  var totals=scores.slice(),markers=eights.slice();
+  if(violation>=0)totals[violation]-=10*bids[violation];
+  else for(var j=0;j<2;j++){
+   totals[j]+=computeScore(bids[j],won[j]);
+   if(rules.enableEight&&bids[j]>=rules.eightThreshold&&won[j]>=bids[j]){
+    if(markers[1-j]>0)markers[1-j]--;else markers[j]++;
+   }
+  }
+  var a=team,b=1-team;
+  var win=totals[a]>=target&&(!rules.enableEight||markers[a]>0);
+  var lose=totals[b]>=target&&(!rules.enableEight||markers[b]>0);
+  return (totals[a]-scores[a])-(totals[b]-scores[b])+2*(won[a]-won[b])
+   +(rules.enableEight?45*((markers[a]-eights[a])-(markers[b]-eights[b])):0)
+   +(win===lose?0:win?520:-520);
+ }
+ function power(c,l){return c>=52?900+100*(c-52):c<13?100+c:Math.floor(c/13)===l?2+c%13:0;}
+ function cost(c){return c>=52?40+c-52:c<13?19+c*.65:2+c%13;}
+ function legal(h,lead,table,blackOut){
+  var black=h.includes(52);
+  if(black&&(h.length<3||(h.length===3&&table===0)))return [];
+  if(black&&h.length===3)return [52];
+  var follow=table&&h.some(function(c){return c<52&&Math.floor(c/13)===lead;});
+  return h.filter(function(c){
+   if(c===52)return table>0;
+   if(c===53)return h.length===1||(table>0&&blackOut);
+   return !follow||Math.floor(c/13)===lead;
+  });
+ }
+ // Rollout players use their own cards, the current trick and public winners.
+ function rollout(h, moves, lead, slots, seat, winningSeat, best, blackOut, publicOut){
+  if(moves.includes(52)&&h.length<=4)return 52;
+  var low=moves.reduce(function(a,b){return cost(a)<cost(b)?a:b;});
+  if(slots===0){
+   var ace=-1;
+   for(var c of moves){
+    if(c>=52||c<13||c%13<8)continue;
+    var boss=true;
+    for(var r=c+1;r%13!==0;r++){
+     if(!h.includes(r)&&!publicOut.has(r)){boss=false;break;}
+    }
+    if(boss&&(ace<0||c%13>ace%13))ace=c;
+   }
+   return ace<0?low:ace;
+  }
+  if((winningSeat&1)===(seat&1))return low;
+  var can=moves.filter(function(c){return power(c,lead)>best;});
+  return can.length?can.reduce(function(a,b){return cost(a)<cost(b)?a:b;}):low;
+ }
+ function project(world,first){
+  var h=world.map(function(x){return x.slice();}),won=startWon.slice(),seat=idx,lead=startLead;
+  var slots=turns.length,winner=-1,best=-1,blackOut=state.blackJokerPlayed,card=first;
+  var out=new Set((state.botPlayed||[]).map(function(e){return botCardCode(e.card);}));
+  for(var e of turns){var code=botCardCode(e.card),v=power(code,lead);out.add(code);if(v>best){best=v;winner=e.playerId;}}
+  while(h[seat].length){
+   if(card<0){
+    var moves=legal(h[seat],lead,slots,blackOut);
+    if(!moves.length)return utility(won,seat&1);
+    card=rollout(h[seat],moves,lead,slots,seat,winner,best,blackOut,out);
+   }
+   h[seat].splice(h[seat].indexOf(card),1);out.add(card);
+   if(slots===0)lead=card<52?Math.floor(card/13):botSuits.indexOf(rules.jokerLeadSuit);
+   if(card===52)blackOut=true;
+   var value=power(card,lead);
+   if(value>best){best=value;winner=seat;}
+   if(++slots===4){won[winner&1]++;seat=winner;lead=-1;slots=0;best=-1;winner=-1;}
+   else seat=(seat+1)%4;
+   card=-1;
+  }
+  return utility(won,-1);
+ }
+ var totals=options.map(function(){return 0;}),codes=options.map(botCardCode);
+ var base=options.indexOf(fallback),n=holding.length<=4?36:24;
+ for(var i=0;i<n;i++){
+  var world=sample();
+  for(var j=0;j<codes.length;j++)totals[j]+=project(world,codes[j]);
+ }
+ // Regularize the rollout approximation: keep the proven policy on close calls.
+ var best=base;
+ for(var j=0;j<options.length;j++)if(totals[j]>totals[best])best=j;
+ return totals[best]-totals[base]>=n*7?options[best]:fallback;
+}
 function selectSmartBotCard(idx,moves){
  if(!moves.length)return null;
  var p=state.players[idx],black=moves.find(function(c){return c.type==='blackJoker';});
@@ -233,7 +386,7 @@ function selectSmartBotCard(idx,moves){
  if(aiDifficulty==='easy')return moves[Math.floor(Math.random()*moves.length)];
  function cost(c){return c.type==='colorJoker'?1000:c.type==='blackJoker'?900:c.suit==='SPADES'?100+c.rank:c.rank;}
  var sorted=moves.slice().sort(function(a,b){return cost(a)-cost(b);});
- if(aiDifficulty==='hard')return strongBotCard(idx,sorted);
+ if(aiDifficulty==='hard')return botProjectedCard(idx,sorted,strongBotCard(idx,sorted));
  if(!state.trick.length)return sorted[0];
  var winner=trickWinner(state.trick);
  if(state.players[winner.playerId].team===p.team)return sorted[0];

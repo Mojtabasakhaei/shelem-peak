@@ -100,3 +100,64 @@ test('hard bots follow the legal move set throughout full rounds without inspect
   assert.equal(s.phase,'ended');assert.equal(s.botPlayed.length,moves);
  }
 });
+
+test('late-game deals use public voids and never assume a joker reveals a void',()=>{
+ const c=engine('../index.html'),s=c.state;
+ const deck=Array.from(c.createFreshDeck()).sort((a,b)=>a.id.localeCompare(b.id));
+ const pick=(id)=>deck.find(x=>x.id===id);
+ const h=[pick('CLUBS_2'),pick('CLUBS_3')];
+ const hidden=[pick('HEARTS_3'),pick('HEARTS_4'),pick('CLUBS_4'),pick('CLUBS_5'),pick('SPADES_2'),pick('JOKER_COLOR')];
+ const kept=new Set(h.concat(hidden).map(x=>x.id));
+ const cards=deck.filter(x=>!kept.has(x.id));
+ // Establish that seat 1 cannot hold hearts; a black joker off-suit from
+ // seat 3 cannot establish that same information about seat 3.
+ s.botPlayed=cards.map(x=>({playerId:0,card:x,lead:x.suit||'SPADES'}));
+ Object.assign(s.botPlayed.find(e=>e.card.id==='SPADES_3'),{playerId:1,lead:'HEARTS'});
+ Object.assign(s.botPlayed.find(e=>e.card.id==='JOKER_BLACK'),{playerId:3,lead:'HEARTS'});
+ const sample=c.botWorldSampler(0,h,[]);assert.equal(typeof sample,'function');
+ const unseen=hidden.map(c.botCardCode).sort((a,b)=>a-b);
+ const own=h.map(c.botCardCode);const signatures=new Set();let jokerSeatHasHearts=false;
+ for(let i=0;i<80;i++){
+  const world=Array.from(sample(),w=>Array.from(w));
+  assert.deepEqual(world.map(w=>w.length),[2,2,2,2]);
+  assert.deepEqual(world[0],own);
+  assert.deepEqual(world.slice(1).flat().sort((a,b)=>a-b),unseen);
+  assert(world[1].every(x=>Math.floor(x/13)!==1));
+  jokerSeatHasHearts ||= world[3].some(x=>Math.floor(x/13)===1);
+  signatures.add(world.map(w=>w.join(',')).join('|'));
+ }
+ assert(signatures.size>8);
+ assert(jokerSeatHasHearts);
+});
+
+test('projections run in live entry points and can change a tactical choice',()=>{
+ for(const file of ['../index.html','public/offline.html','engine-source.html']){
+  const c=engine(file),s=c.state;
+  let seed=11961;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const cards=Array.from(c.createFreshDeck()).sort((a,b)=>a.id.localeCompare(b.id));
+  const project=c.botProjectedCard;let calls=0,changes=0;
+  c.botProjectedCard=(idx,options,fallback)=>{
+   const next=project(idx,options,fallback);
+   if(s.players[idx].hand.length<=6&&options.length>1)calls++;
+   if(next!==fallback)changes++;
+   return next;
+  };
+  c.recordPersonalRound=()=>null;c.openReportModal=()=>{s.phase='ended';};
+  for(let trial=0;trial<8;trial++){
+   const deck=cards.slice();
+   for(let i=deck.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+   c.startNewRoundCycle();
+   s.teamScores=[360,470];s.teamEights=[0,1];
+   s.players.forEach((p,i)=>{p.hand=deck.slice(i*13,(i+1)*13);p.bid=[4,4,4,2][i];});
+   s.phase='playing';s.currentTurn=trial%4;
+   while(s.phase==='playing'){
+    const idx=s.currentTurn;if(c.enforceBlackJokerDeadline(idx))break;
+    const legal=c.getLegalMoves(idx),move=c.selectSmartBotCard(idx,legal);
+    assert(legal.includes(move));assert(c.executeMove(idx,move));
+    if(s.trick.length===4)c.settleTrickWinner();
+   }
+   assert.equal(s.phase,'ended');
+  }
+  assert(calls>20,file);assert(changes>2,file);
+ }
+});
