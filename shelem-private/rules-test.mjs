@@ -336,3 +336,39 @@ test('strong follows low without spending a side honour it cannot win with again
   }
  }
 });
+
+test('strong follows low and keeps honours when partner has already won and no opponent remains',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state,p=s.players[0];
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  for(const suit of ['CLUBS','DIAMONDS','HEARTS']){
+   const side=suit==='CLUBS'?'DIAMONDS':'CLUBS';
+   const mk=(k,r)=>cards[k+'_'+r];
+   p.hand=[mk(suit,12),mk(suit,9),mk(suit,8),mk(suit,5),mk(suit,4),mk(side,14),cards.SPADES_10,cards.SPADES_3];
+   s.phase='playing';s.blackJokerPlayed=false;s.leadSuit=suit;s.players.forEach(p=>{p.bid=3;p.tricks=0;});
+   s.trick=[[1,3],[2,14],[3,6]].map(([playerId,rank])=>({playerId,card:mk(suit,rank)}));
+   s.botPlayed=s.trick.map(e=>({...e,lead:suit}));
+   const pick=()=>c.selectSmartBotCard(0,c.getLegalMoves(0)).id;
+   assert.equal(pick(),suit+'_4');
+   s.trick[1].card=mk(suit,6);s.trick[2].card=mk(suit,7);assert.equal(pick(),suit+'_8');
+  }
+ }
+});
+
+test('strong looks ahead earlier only with public evidence of a void and at most three legal choices',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state,p=s.players[0];
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  const options=[cards.HEARTS_3,cards.HEARTS_12,cards.HEARTS_6];
+  p.hand=[...options,cards.CLUBS_3,cards.CLUBS_8,cards.DIAMONDS_10,cards.SPADES_4];
+  s.trick=[{playerId:1,card:cards.HEARTS_5},{playerId:2,card:cards.HEARTS_13},{playerId:3,card:cards.HEARTS_8}];
+  s.leadSuit='HEARTS';
+  let calls=0;c.botWorldSampler=()=>{calls++;return null;};
+  const go=(moves=options)=>c.botProjectedCard(0,moves,moves[0]);
+  s.botPlayed=[{playerId:1,lead:'CLUBS',card:cards.JOKER_BLACK}];
+  assert.equal(go().id,'HEARTS_3');assert.equal(calls,0);
+  s.botPlayed.push({playerId:3,lead:'CLUBS',card:cards.DIAMONDS_8});
+  assert.equal(go([...options,cards.HEARTS_10]).id,'HEARTS_3');assert.equal(calls,0);
+  assert.equal(go().id,'HEARTS_3');assert.equal(calls,1);
+ }
+});

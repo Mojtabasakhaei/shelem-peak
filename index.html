@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-07-preserve-side-honours-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-07-partnership-planning-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -588,7 +588,11 @@ function strongBotCard(idx,sorted){
   // Never apply this to an exposed partner with opponents still to act.
   if(!enemies.length){
    var safe=sorted.filter(function(c){return evaluateCardDominance(c,winner.card,lead)<=0;});
+   // If partner already has the trick, spend the lowest follower and keep honours.
+   var same=safe.filter(function(c){return c.type==='standard'&&c.suit===lead;});
    var drop=discard();
+   if(holding.length>=7&&lead!=='SPADES'&&same.length>1&&same[0].rank<=8&&
+      drop.type==='standard'&&drop.suit===lead&&drop.rank>=11)return same[0];
    return !safe.length||safe.includes(drop)?drop:safe[0];
   }
   // With an opponent still to act, only cover a clearly exposed winner.
@@ -678,7 +682,9 @@ function botWorldSampler(idx,holding,turns){
 }
 function botProjectedCard(idx,options,fallback){
  var p=state.players[idx],holding=p.hand,turns=state.trick;
- if(holding.length>6||holding.length<2||options.length<2)return fallback;
+ var early=holding.length===7&&turns.length===3&&options.length<=3&&
+  (state.botPlayed||[]).some(function(e){return e.lead&&e.card.type==='standard'&&e.card.suit!==e.lead;});
+ if((holding.length>6&&!early)||holding.length<2||options.length<2)return fallback;
  var sample=botWorldSampler(idx,holding,turns);if(!sample)return fallback;
  var team=p.team, scores=state.teamScores, eights=state.teamEights, rules=state.rules;
  var ours=teamStats(team),theirs=teamStats(1-team),target=rules.targetScore;
@@ -757,7 +763,7 @@ function botProjectedCard(idx,options,fallback){
   return utility(won,-1);
  }
  var totals=options.map(function(){return 0;}),codes=options.map(botCardCode);
- var base=options.indexOf(fallback),n=holding.length<=4?36:24;
+ var base=options.indexOf(fallback),n=early?20:holding.length<=4?36:24;
  for(var i=0;i<n;i++){
   var world=sample();
   for(var j=0;j<codes.length;j++)totals[j]+=project(world,codes[j]);
