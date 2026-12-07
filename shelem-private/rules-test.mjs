@@ -289,3 +289,32 @@ test('owner can review the latest completed trick in play order and select its b
   c.adminReviewSelect('pick');assert.equal(c.adminKind,'card');assert.equal(c.adminChosen.v.id,'pick');
  }
 });
+
+test('card report retains named public plays for that selected hand, including later moves; no names in payload',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state;
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  c.document.querySelector=()=>({content:'test-release'});
+  c.crypto={getRandomValues:a=>a};c.btoa=()=> 'testId';
+  s.roundNumber=3;s.phase='playing';s.leadSuit='CLUBS';s.blackJokerPlayed=false;
+  s.players.forEach((p,i)=>{p.name=['بازیکن نمونه','ربات اول','ربات یار','ربات آخر'][i];p.hand=[];});
+  c.adminKey={};c.adminDealSerial=20;
+  const play=(playerId,id)=>({playerId,card:cards[id]});
+  s.trick=[play(1,'CLUBS_10'),play(2,'CLUBS_4')];s.botPlayed=s.trick.slice();
+  s.players[3].hand=[cards.CLUBS_12,cards.CLUBS_3,...Object.values(cards).filter(x=>x.suit==='HEARTS').slice(0,11)];
+  c.adminCapture(3,'card',cards.CLUBS_12,s.players[3].hand);
+  const rec=c.adminRecent.card[0];
+  let preview=c.adminSelectedTrick(rec);
+  assert.deepEqual(Array.from(preview.rows,r=>[r.name,r.card]),[
+   ['ربات اول (حریف)',c.cardLabel(cards.CLUBS_10)],['ربات یار (یار شما)',c.cardLabel(cards.CLUBS_4)],
+   ['ربات آخر (حریف)',null],['بازیکن نمونه (شما)',null]]);
+  s.trick.push(play(3,'CLUBS_12'),play(0,'CLUBS_14'));s.botPlayed=s.trick.slice();
+  c.adminSyncSelectedTrick();preview=c.adminSelectedTrick(rec);
+  assert.equal(preview.rows[2].card,c.cardLabel(cards.CLUBS_12));assert(preview.rows[2].subject);
+  assert.equal(preview.rows[3].card,c.cardLabel(cards.CLUBS_14));assert(preview.rows[3].isWinner);
+  c.adminDealSerial++;s.players[0].name='نام تازه';s.trick=[play(0,'CLUBS_2')];s.botPlayed=s.trick.slice();
+  c.adminSyncSelectedTrick();assert.equal(c.adminSelectedTrick(rec).rows[3].name,'بازیکن نمونه (شما)');
+  assert.equal(c.adminSelectedTrick(rec).rows[3].card,c.cardLabel(cards.CLUBS_14));
+  assert(!JSON.stringify(rec.v).includes('نمونه'));assert.equal(rec.v.table.length,2);
+ }
+});
