@@ -212,3 +212,29 @@ test('with public proof, draw a lower trump to protect a side winner',()=>{
  s.botPlayed.shift();
  assert.equal(c.strongBotCard(0,p.hand).id,side.id);
 });
+
+test('strong third seat spends the doubleton side ace over a low opening lead, not over a secure partner',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state,p=s.players[2];
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  for(const suit of ['CLUBS','DIAMONDS','HEARTS']){
+   const side=suit==='CLUBS'?'DIAMONDS':'CLUBS';
+   const mk=(k,r)=>cards[k+'_'+r];
+   p.hand=[mk(suit,14),mk(suit,10),...[2,4,7,12].map(r=>mk('SPADES',r)),
+    ...[4,5,7,8,11,12,13].map(r=>mk(side,r))];
+   s.phase='playing';s.blackJokerPlayed=false;s.leadSuit=suit;s.players.forEach(p=>{p.bid=3;p.tricks=0;});
+   s.trick=[{playerId:0,card:mk(suit,4)},{playerId:1,card:mk(suit,5)}];
+   s.botPlayed=s.trick.map(e=>({...e,lead:suit}));
+   const pick=()=>c.selectSmartBotCard(2,c.getLegalMoves(2)).id;
+   c.setAiDifficulty('hard');assert.equal(pick(),suit+'_14');
+   c.setAiDifficulty('medium');assert.equal(pick(),suit+'_10');
+   c.setAiDifficulty('hard');
+   const full=p.hand.slice();
+   p.hand[2]=mk(side,14);assert.equal(pick(),suit+'_10');p.hand=full.slice();
+   p.hand[2]=cards.JOKER_COLOR;assert.equal(pick(),suit+'_10');p.hand=full.slice();
+   s.trick[0].card=mk(suit,13);assert.equal(pick(),suit+'_10');
+   s.trick[0].card=mk(suit,4);s.botPlayed.push({playerId:0,card:mk(suit,6),lead:suit},{playerId:1,card:mk(suit,7),lead:suit});
+   p.hand=p.hand.slice(0,12);assert.equal(pick(),suit+'_10');
+  }
+ }
+});
