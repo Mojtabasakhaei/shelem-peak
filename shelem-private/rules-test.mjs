@@ -271,3 +271,21 @@ test('bid report preselects the partner in the newest recorded round, not an ear
   c.adminRecent.bid.unshift(rec(1,5));c.adminSetKind('bid');assert.equal(c.adminChosen.v.round,5);
  }
 });
+
+test('owner can review the latest completed trick in play order and select its bot move',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state;
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  c.adminKey={};c.adminRecent.card=[{v:{id:'pick',round:2,handNumber:1,seat:2,choice:'CLUBS_14'},label:'fixture',note:''}];
+  s.roundNumber=2;s.botPlayed=[];c.adminRememberTrick();assert.equal(c.adminLastTrick,null);
+  s.botPlayed=[['CLUBS_4',3],['CLUBS_10',0],['CLUBS_13',1],['CLUBS_14',2],['HEARTS_3',2]].map(([key,playerId])=>({playerId,card:cards[key],lead:cards[key].suit}));
+  c.adminRememberTrick();
+  const review=c.adminLastTrick;
+  assert.equal(review.hand,1);assert.equal(review.round,2);assert.equal(review.winner,2);
+  assert.deepEqual(Array.from(review.rows,r=>r.seat),[3,0,1,2]);
+  assert.equal(review.rows[3].report,'pick');assert.equal(review.rows[1].report,null);
+  s.roundNumber=3;s.botPlayed=[];c.adminRememberTrick();assert.equal(c.adminLastTrick,review);
+  c.document.getElementById('admin-note').focus=()=>{};
+  c.adminReviewSelect('pick');assert.equal(c.adminKind,'card');assert.equal(c.adminChosen.v.id,'pick');
+ }
+});
