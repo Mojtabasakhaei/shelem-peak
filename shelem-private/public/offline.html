@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-07-owner-bot-report-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-07-owner-bot-report-v2"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -64,7 +64,7 @@ header{background:#050a05f2;padding:calc(env(safe-area-inset-top) + 5px) 8px 6px
  [data-outcome=loss] .match-end-scores{margin-top:13px}
 }
 @media(prefers-reduced-motion:reduce){.match-storm i{animation:none;transform:rotate(9deg);top:calc(var(--x) * .9);opacity:.23}}
-#admin-report-btn{position:absolute;z-index:25;inset-inline-end:8px;top:7px;min-height:44px;width:auto;padding:4px 9px;font-size:12px}#admin-report,#admin-config{z-index:11000}#admin-config-btn{min-height:44px;font-size:12px}#admin-status,#admin-config-status{white-space:normal;overflow-wrap:anywhere}</style>
+#admin-report-btn{position:absolute;z-index:25;inset-inline-end:8px;top:7px;min-height:44px;width:auto;padding:4px 9px;font-size:12px}#admin-report,#admin-config{z-index:11000}#admin-config-btn{min-height:44px;font-size:12px}#admin-status,#admin-config-status{white-space:normal;overflow-wrap:anywhere}#admin-report .modal-sheet{max-height:88dvh;overflow-y:auto}#admin-report .admin-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}#admin-report .admin-tabs button{min-height:44px;margin:0;font-size:13px}#admin-report .admin-tabs [aria-pressed="true"]{border:2px solid #facc15}</style>
 </head>
 <body><nav style="position:sticky;top:0;z-index:10000;background:#0b1912;padding:10px;text-align:right"><a href="/" style="display:inline-block;color:#fbbf24;background:#0f172a;padding:10px 16px;border:1px solid #fbbf24;border-radius:10px;text-decoration:none;font-size:16px">⌂ صفحهٔ اول</a></nav>
 <div class="view-screen" id="welcome-screen"><div class="lang-container"><button class="lang-btn active" id="btn-fa" onclick="setAppLanguage('fa')">فارسی</button><button class="lang-btn" id="btn-en" onclick="setAppLanguage('en')">English</button><button class="lang-btn" id="btn-ar" onclick="setAppLanguage('ar')">العربية</button><button class="lang-btn" id="btn-tr" onclick="setAppLanguage('tr')">Türkçe</button><button class="lang-btn" id="btn-de" onclick="setAppLanguage('de')">Deutsch</button></div><div style="font-size:46px">♠</div><h1 class="brand-title" id="txt-title">شلم پیک</h1><p class="brand-sub" id="txt-subtitle">نسخهٔ اختصاصی شلم لاری با حکم ثابت پیک</p><div class="card-panel"><section class="rating-box" aria-label="امتیاز فردی و رتبهٔ کاربر"><div class="rating-name" id="rating-name">برای ثبت امتیاز، نام بازیکن را وارد کنید.</div><div class="rating-metrics"><div><strong id="rating-score">۰</strong><span>امتیاز فردی کل</span></div><div><strong id="rating-rank">—</strong><span>رتبه در این دستگاه</span></div></div><p class="rating-note" id="rating-summary"></p><p class="rating-note" id="rating-storage-note">رتبهٔ سراسری هنوز متصل نیست.</p><button class="btn-action btn-secondary" onclick="switchRatingUser()">انتخاب / تغییر بازیکن</button></section><span id="txt-diff-label" class="hint">سطح ربات‌ها:</span><div class="bot-level-container"><button class="bot-level-btn" id="btn-diff-easy" onclick="setAiDifficulty('easy')">ساده</button><button class="bot-level-btn" id="btn-diff-medium" onclick="setAiDifficulty('medium')">متوسط</button><button class="bot-level-btn active" id="btn-diff-hard" onclick="setAiDifficulty('hard')">قوی</button></div><button class="btn-action hidden" id="resume-game" onclick="resumeGame()">ادامهٔ بازی فعلی</button><button class="btn-action" id="txt-play4" onclick="openAuthOrLobby()">ورود به بازی (۴ نفره)</button><button class="btn-action btn-secondary" id="txt-custom-btn" onclick="openCustomizeScreen()">طرح پشت کارت</button><button class="btn-action btn-secondary" id="txt-play6" onclick="alert('نسخهٔ شش‌نفره هنوز پیاده‌سازی نشده است.')">شلم پیک (۶ نفره) - به‌زودی</button><button class="btn-action btn-outline" id="txt-rules-btn" onclick="openRulesModal()">راهنمای بازی و قوانین</button><button class="btn-action btn-feedback" id="txt-feedback-btn" onclick="openFeedbackModal()">✉ ارسال پیشنهاد به ادمین</button><button class="btn-action btn-secondary" id="admin-config-btn" onclick="adminConfig()">فعال‌کردن حالت سازنده</button><div class="game-update"><button type="button" class="btn-action" id="game-update-btn" onclick="checkForGameUpdate()">↻ به‌روزرسانی بازی</button><p class="game-update-status" id="game-update-status" role="status" aria-live="polite"></p></div></div></div>
@@ -78,7 +78,7 @@ header{background:#050a05f2;padding:calc(env(safe-area-inset-top) + 5px) 8px 6px
 <div class="modal-backdrop hidden" id="rules-modal"><div class="modal-sheet"><h3>قوانین شلم پیک</h3><h4 class="rating-title">امتیاز فردی و رتبه‌بندی</h4><p>امتیاز فردی هر کاربر جدا از امتیاز تیمی و هشت برتر است و پس از پایان هر دور کامل به مجموع امتیاز فردی او اضافه می‌شود.</p><p>برای هر دستِ تعهدشده که خود بازیکن می‌گیرد، <b>۳ امتیاز مثبت</b>؛ برای هر دستِ بیشتر از تعهد خودش، <b>۱ امتیاز مثبت</b>؛ اما اگر بازیکن به تعداد دست‌های تعهدشده نرسد، برای <b>تمام دست‌های تعهدشده، هر دست ۳ امتیاز منفی</b> ثبت می‌شود و دست‌های گرفته‌شده هیچ امتیاز مثبت ندارند.</p><p>این روش، تعهد بیشتر همراه با موفقیت را تشویق می‌کند: دستِ تعهدشدهٔ موفق سه برابر دستِ اضافه امتیاز دارد. تعهدِ انجام‌نشده جریمه دارد تا افزایش تعهد بدون ارزیابی کارت‌ها سودمند نباشد.</p><table class="rating-example"><tr><th>تعهد فرد</th><th>گرفتهٔ فرد</th><th>امتیاز فردی دور</th></tr><tr><td>۵</td><td>۵</td><td dir="ltr">+۱۵</td></tr><tr><td>۵</td><td>۷</td><td dir="ltr">+۱۷</td></tr><tr><td>۵</td><td>۴</td><td dir="ltr">−۱۵</td></tr><tr><td>۵</td><td>۳</td><td dir="ltr">−۱۵</td></tr><tr><td>۵</td><td>۰</td><td dir="ltr">−۱۵</td></tr></table><p>دست‌هایی که یار گرفته، برای امتیاز فردی شما محاسبه نمی‌شوند. نتیجهٔ تیمی نیز امتیاز فردی را تغییر نمی‌دهد. رتبه بر اساس مجموع امتیاز فردی است؛ کاربران هم‌امتیاز رتبهٔ یکسان دارند.</p><p class="hint">در این نسخه فقط کاربران واقعیِ همین مرورگر رتبه‌بندی می‌شوند؛ ربات‌ها در رتبه‌بندی نیستند. رتبهٔ سراسری نیازمند ورود کاربر و ذخیره‌سازی مشترک است و هنوز فعال نیست. پاک‌کردن داده‌های مرورگر می‌تواند امتیاز محلی را حذف کند. اگر ذخیره‌سازی مسدود باشد، امتیاز فقط تا پایان همین نشست حفظ می‌شود.</p><p class="hint">قاعدهٔ موقت برای دور متوقف‌شده به‌علت تخلف جوکر سیاه: چون تعداد نهایی دست‌های افراد معلوم نیست، امتیاز فردی آن دور ثبت نمی‌شود. جریمهٔ تیمی طبق قواعد بازی اعمال می‌شود؛ نحوهٔ امتیاز فردی چنین دوری نیازمند تأیید سازنده است.</p><h4 class="rating-title">قواعد میز</h4><p><b>مجموع تعهد کمتر از ۱۰:</b> پس از ثبت تعهد چهار بازیکن، دور بدون بازی و بدون امتیاز تیمی یا فردی لغو می‌شود. سیستم اعلام می‌کند و برای تکرار همین دور با همان حاکم و شمارهٔ دور، کارت‌ها مجدداً بُر زده و پخش و تعهدگیری از نو انجام می‌شود.</p><p><b>مجموع تعهد دقیقاً ۱۰:</b> کارت‌ها بازی نمی‌شوند و دور پایان می‌یابد. امتیاز هر تیم ۱۰ برابر تعهد تیم و امتیاز هر بازیکن ۳ برابر تعهد خودش اضافه می‌شود؛ بدون امتیاز دست اضافه و بدون ثبت یا خنثی‌کردن هشت برتر. در ۶+۴ تیم‌ها ۶۰ و ۴۰، در ۵+۵ هر تیم ۵۰ امتیاز می‌گیرند. فرد با تعهد ۲، ۶ و با تعهد ۳، ۹ امتیاز می‌گیرد. سیستم جزئیات امتیازها را اعلام می‌کند؛ امتیازها فقط یک‌بار ثبت می‌شوند و سپس دور بعدی آغاز می‌شود.</p><p>مجموع بیشتر از ۱۰: بازی کارت‌ها و امتیازدهی طبق قوانین انجام می‌شود.</p><p>۵۲ کارت: دوِ دل و دوِ خشت حذف و دو جوکر اضافه شده‌اند. هر نفر ۱۳ کارت دارد. حکم همیشه پیک است.</p><p>حداقل تعهد هر نفر ۲ دست است. تعهد تیم، مجموع تعهد دو یار است. امتیاز معمولِ تعهد موفق: هر دست تعهد ۱۰ امتیاز و هر دستِ اضافه ۱ امتیاز. در صورت شکست: هر دستِ تعهد ۱۰ امتیاز منفی.</p><p><b>پاداش تیمیِ تعهد دقیقاً ۱۰ دست:</b> اگر مجموع تعهد دو یار دقیقاً ۱۰ باشد و تیم در یک دورِ بازی‌شده دست‌کم ۱۰ دست بگیرد، ۱۰ دست تعهدشده هر کدام ۲۰ امتیاز دارند (جمعاً ۲۰۰). هر دستِ اضافه مثل قبل فقط ۱ امتیاز دارد: ۱۰ دست = ۲۰۰، ۱۱ = ۲۰۱، ۱۲ = ۲۰۲ و ۱۳ = ۲۰۳. اگر تیم کمتر از ۱۰ دست بگیرد، جریمهٔ قبلیِ ۱۰۰ امتیاز منفی برقرار است. قاعدهٔ هشت هم جداگانه طبق روال قبلی اعمال می‌شود. این پاداش امتیاز فردی را تغییر نمی‌دهد و به دورِ بدون بازی با مجموع تعهد ۱۰ برای هر چهار نفر مربوط نیست.</p><p>جوکر سیاه از همهٔ کارت‌ها جز جوکر رنگی بالاتر است و هرگز نمی‌تواند آغازکنندهٔ دست باشد. در نوبت پیروی، داشتن خال مانع بازی جوکر سیاه نیست.</p><p>جوکر رنگی فقط پس از بازی‌شدن جوکر سیاه آزاد می‌شود؛ حتی در همان دست، اما نمی‌تواند آغازکننده باشد. تنها استثنا: اگر آخرین برگ بازیکن باشد، حتی برای آغاز دست و بدون شرط آزادشدن پس از جوکر سیاه مجاز است.</p><p>جوکر سیاه باید حداکثر در نوبتی که صاحب آن سه کارت دارد، بازی شود. بازی کارت دیگر در این نوبت باعث توقف دور و جریمهٔ تیم صاحب جوکر، به‌اندازهٔ ۱۰ برابر تعهد تیم، می‌شود. برای حریف امتیاز خودکار در نظر گرفته نشده؛ این موضوع در قواعد ارائه‌شده مشخص نشده است.</p><p>با داشتن خال شروع‌شده باید از همان خال بازی کنید، به‌جز جوکرها. اگر آن خال را ندارید، بریدن اجباری نیست.</p><p>تعهد موفق ۸ یا بیشتر، یک هشتِ حریف را پاک می‌کند؛ اگر حریف هشتی ندارد، یک هشت برای تیم ثبت می‌شود. گرفتن اتفاقی هشت بدون تعهد، اثری ندارد.</p><p>شرط برد: حداقل ۵۰۰ امتیاز و یک هشتِ خنثی‌نشده.</p><p class="hint">اگر جوکر رنگی به‌عنوان آخرین برگ آغازکننده باشد، خال شروع پیک است. جوکر رنگیِ مجاز از پیروی خال معاف است.</p><p><b>آخرین فرصت جوکر سیاه:</b> اگر دارندهٔ جوکر سیاه با سه برگ باقی‌مانده شروع‌کنندهٔ دست یازدهم باشد، تیم او فوراً بازنده است و اجازهٔ بازی هیچ برگی ندارد. اگر بازیکن دیگری دست را شروع کرده باشد، دارندهٔ جوکر باید در همان نوبت جوکر سیاه را بازی کند؛ بازی برگ دیگر تخلف است. جریمهٔ تیم: ۱۰ امتیاز منفی برای هر دست از مجموع تعهد دو یار. نام بازیکن و علت باخت به همه اعلام می‌شود.</p><button class="btn-action" onclick="closeRulesModal()">متوجه شدم</button></div></div>
 <div class="modal-backdrop hidden" id="round-report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title"><canvas id="match-fireworks" class="hidden" aria-hidden="true"></canvas><div class="match-storm" aria-hidden="true"><i style="--x:1.47%;--t:2.74s;--delay:-0.09s;--length:41px;--alpha:0.32"></i><i style="--x:4.41%;--t:1.89s;--delay:-0.36s;--length:71px;--alpha:0.59"></i><i style="--x:7.35%;--t:1.80s;--delay:-1.48s;--length:25px;--alpha:0.26"></i><i style="--x:10.29%;--t:2.05s;--delay:-2.11s;--length:59px;--alpha:0.30"></i><i style="--x:13.24%;--t:2.75s;--delay:-1.91s;--length:38px;--alpha:0.41"></i><i style="--x:16.18%;--t:2.12s;--delay:-3.04s;--length:72px;--alpha:0.56"></i><i style="--x:19.12%;--t:2.84s;--delay:-1.19s;--length:33px;--alpha:0.31"></i><i style="--x:22.06%;--t:2.95s;--delay:-0.36s;--length:48px;--alpha:0.26"></i><i style="--x:25.00%;--t:3.09s;--delay:-2.11s;--length:75px;--alpha:0.24"></i><i style="--x:27.94%;--t:2.43s;--delay:-0.44s;--length:83px;--alpha:0.38"></i><i style="--x:30.88%;--t:2.59s;--delay:-2.90s;--length:63px;--alpha:0.59"></i><i style="--x:33.82%;--t:2.26s;--delay:-0.67s;--length:28px;--alpha:0.24"></i><i style="--x:36.76%;--t:2.04s;--delay:-1.01s;--length:29px;--alpha:0.58"></i><i style="--x:39.71%;--t:3.12s;--delay:-1.33s;--length:53px;--alpha:0.49"></i><i style="--x:42.65%;--t:2.27s;--delay:-1.30s;--length:37px;--alpha:0.50"></i><i style="--x:45.59%;--t:2.84s;--delay:-2.39s;--length:28px;--alpha:0.48"></i><i style="--x:48.53%;--t:1.94s;--delay:-2.55s;--length:34px;--alpha:0.41"></i><i style="--x:51.47%;--t:2.11s;--delay:-3.24s;--length:68px;--alpha:0.45"></i><i style="--x:54.41%;--t:2.81s;--delay:-2.95s;--length:73px;--alpha:0.24"></i><i style="--x:57.35%;--t:3.05s;--delay:-2.82s;--length:49px;--alpha:0.33"></i><i style="--x:60.29%;--t:2.01s;--delay:-3.30s;--length:80px;--alpha:0.52"></i><i style="--x:63.24%;--t:2.01s;--delay:-1.75s;--length:80px;--alpha:0.60"></i><i style="--x:66.18%;--t:2.43s;--delay:-0.93s;--length:39px;--alpha:0.53"></i><i style="--x:69.12%;--t:2.57s;--delay:-2.61s;--length:51px;--alpha:0.60"></i><i style="--x:72.06%;--t:2.33s;--delay:-0.77s;--length:32px;--alpha:0.43"></i><i style="--x:75.00%;--t:1.80s;--delay:-0.16s;--length:31px;--alpha:0.28"></i><i style="--x:77.94%;--t:1.92s;--delay:-2.38s;--length:62px;--alpha:0.25"></i><i style="--x:80.88%;--t:2.30s;--delay:-3.49s;--length:57px;--alpha:0.33"></i><i style="--x:83.82%;--t:2.59s;--delay:-3.30s;--length:67px;--alpha:0.52"></i><i style="--x:86.76%;--t:2.81s;--delay:-1.88s;--length:41px;--alpha:0.54"></i><i style="--x:89.71%;--t:2.23s;--delay:-1.03s;--length:34px;--alpha:0.41"></i><i style="--x:92.65%;--t:3.27s;--delay:-3.07s;--length:40px;--alpha:0.63"></i><i style="--x:95.59%;--t:2.95s;--delay:-1.78s;--length:30px;--alpha:0.59"></i><i style="--x:98.53%;--t:2.16s;--delay:-2.24s;--length:62px;--alpha:0.30"></i></div><div class="modal-sheet"><section id="match-end" class="match-end hidden" aria-labelledby="match-end-title"><div id="match-end-symbol" class="match-end-symbol" aria-hidden="true"></div><svg class="match-loss-art" viewBox="0 0 120 122" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#aecbf1" opacity=".10"/><circle cx="60" cy="60" r="55" fill="none" stroke="#b7d4f2" stroke-opacity=".46"/><rect x="24" y="19" width="67" height="87" rx="12" fill="#142a46" stroke="#7fa7d0" stroke-width="2" transform="rotate(-14 58 62)"/><rect x="33" y="17" width="66" height="86" rx="12" fill="#c0d8f1" stroke="#e4f1ff" stroke-width="2" transform="rotate(10 66 60)"/><path d="M66 35c-6 9-16 15-16 23 0 6 4 10 10 10 2 0 4-1 5-2-1 5-3 8-6 11h15c-3-3-5-6-6-11 2 1 4 2 6 2 5 0 9-4 9-10 0-8-10-14-17-23Z" fill="#233d5e"/><path d="m73 37-9 14 7 6-9 14" stroke="#c0d8f1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div id="match-loss-label" class="match-loss-label">سوت پایان مسابقه</div><h2 id="match-end-title" tabindex="-1"></h2><p id="match-end-copy"></p><dl class="match-end-scores"><div><dt id="match-our-label">تیم شما</dt><dd id="match-our-score"></dd></div><div><dt id="match-their-label">تیم حریف</dt><dd id="match-their-score"></dd></div></dl></section><details id="match-report-details" open><summary id="match-loss-summary" class="match-loss-summary">دیدن گزارش دور آخر</summary><h3 id="report-title"></h3><div id="report-body"></div></details><button class="btn-action btn-secondary hidden" type="button" id="admin-round-btn" onclick="adminOpen()" disabled>گزارش حرکت ربات</button><button class="btn-action" id="next-round-btn" onclick="nextRoundOrMatch()">دور بعدی</button></div></div>
 <div class="modal-backdrop hidden" id="admin-config" role="dialog" aria-modal="true" aria-labelledby="admin-config-title"><div class="modal-sheet" dir="rtl"><h3 id="admin-config-title">حالت سازنده</h3><p class="hint">کد خصوصی فقط برای فعال‌کردن و امضای گزارش‌هاست. کد به فرم ارسال نمی‌شود.</p><input id="admin-key" type="password" dir="ltr" spellcheck="false" autocomplete="off" class="input-field" aria-label="کد خصوصی" placeholder="کد خصوصی"><div id="admin-config-status" role="status"></div><button class="btn-action" id="admin-unlock-btn" onclick="adminUnlock()">فعال‌کردن</button><button class="btn-action btn-secondary hidden" id="admin-lock-btn" onclick="adminLock()">خاموش‌کردن در این مرورگر</button><button class="btn-action btn-secondary" onclick="adminConfigClose()">بستن</button></div></div>
-<div class="modal-backdrop hidden" id="admin-report" role="dialog" aria-modal="true" aria-labelledby="admin-report-title"><div class="modal-sheet" dir="rtl"><h3 id="admin-report-title">گزارش حرکت ربات</h3><label for="admin-recent">حرکت یا تعهد اخیر</label><select class="input-field" id="admin-recent" onchange="adminSelect(this.value)"></select><label for="admin-note">به‌نظرت چه کار بهتری می‌کرد؟ (اختیاری)</label><textarea class="input-field" id="admin-note" maxlength="480" rows="2"></textarea><p class="hint">گزارش شامل وضعیت میز و کارت‌های همان ربات است؛ نام بازیکن‌ها و دست بقیه ارسال نمی‌شود.</p><div id="admin-status" role="status"></div><textarea class="input-field hidden" id="admin-export" readonly dir="ltr" rows="3" aria-label="متن آمادهٔ گزارش"></textarea><button class="btn-action" id="admin-send" onclick="adminSend()">ارسال برای بررسی</button><button class="btn-action btn-secondary" onclick="adminCopy()">کپی برای چت</button><button class="btn-action btn-secondary" onclick="adminClose()">بستن و ادامهٔ بازی</button></div></div>
+<div class="modal-backdrop hidden" id="admin-report" role="dialog" aria-modal="true" aria-labelledby="admin-report-title"><div class="modal-sheet" dir="rtl"><h3 id="admin-report-title">گزارش ربات</h3><div class="admin-tabs" role="group" aria-label="نوع گزارش"><button id="admin-tab-bid" type="button" class="btn-action btn-secondary" aria-pressed="false" onclick="adminSetKind('bid')">گزارش تعهد</button><button id="admin-tab-card" type="button" class="btn-action btn-secondary" aria-pressed="false" onclick="adminSetKind('card')">گزارش کارت</button></div><label id="admin-recent-label" for="admin-recent">انتخاب تعهد یا کارت</label><select class="input-field" id="admin-recent" onchange="adminSelect(this.value)"></select><label for="admin-note">به‌نظرت چه کار بهتری می‌کرد؟ (اختیاری)</label><textarea class="input-field" id="admin-note" maxlength="480" rows="2" oninput="adminSaveNote()"></textarea><p class="hint">توضیحتان همراه گزارش ارسال می‌شود. در «کپی برای چت»، توضیح خوانا و کد بررسی هر دو کپی می‌شوند.</p><div id="admin-status" role="status"></div><textarea class="input-field hidden" id="admin-export" readonly dir="auto" rows="3" aria-label="متن آمادهٔ گزارش"></textarea><button class="btn-action" id="admin-send" onclick="adminSend()">ارسال برای بررسی</button><button class="btn-action btn-secondary" id="admin-copy" onclick="adminCopy()">کپی برای چت</button><button class="btn-action btn-secondary" onclick="adminClose()">بستن و ادامهٔ بازی</button></div></div>
 <noscript><div class="runtime-error">اجرای بازی به JavaScript نیاز دارد. فایل را از نشانی GitHub Pages در Safari باز کنید.</div></noscript>
 <script>
 'use strict';
@@ -178,7 +178,7 @@ async function submitFeedbackForm(){
  }catch(err){status.style.color='#fca5a5';status.textContent=err&&err.name==='AbortError'?'زمان انتظار تمام شد؛ وضعیت ثبت پیام مشخص نیست. پیش از ارسال مجدد، اتصال را بررسی کنید.':'ارتباط با سرویس ارسال برقرار نشد. اتصال اینترنت یا محدودیت شبکه را بررسی کنید.';}
  finally{clearTimeout(timer);feedbackSending=false;button.disabled=false;}
 }
-var adminPub={"kty":"EC","x":"x3lGD7js018eWfbmtDygDH6vSqTJ0mOIZOiHTGKxW3s","y":"AhvUBXj-_bUqJJwZFUeqpWgnH39CYzOmQhn2vvwu28U","crv":"P-256"},adminKey=null,adminRecent=[],adminChosen=null,adminResume=false,adminSending=false,adminEnvelope=null;
+var adminPub={"kty":"EC","x":"x3lGD7js018eWfbmtDygDH6vSqTJ0mOIZOiHTGKxW3s","y":"AhvUBXj-_bUqJJwZFUeqpWgnH39CYzOmQhn2vvwu28U","crv":"P-256"},adminKey=null,adminRecent={bid:[],card:[]},adminKind=null,adminChosen=null,adminResume=false,adminSending=false;
 var adminSigAlg={name:'ECDSA',hash:'SHA-256'};
 function adminB64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function adminDb(mode,key){
@@ -198,7 +198,7 @@ function adminControls(){
  n.textContent=adminKey?'حالت سازنده: روشن':'فعال‌کردن حالت سازنده';
  for(var id of ['admin-report-btn','admin-round-btn']){
   var b=el(id);b.classList.toggle('hidden',!adminKey);
-  b.disabled=!adminRecent.length;
+  b.disabled=!(adminRecent.bid.length||adminRecent.card.length);
  }
  el('admin-lock-btn').classList.toggle('hidden',!adminKey);
  el('admin-key').classList.toggle('hidden',!!adminKey);
@@ -231,7 +231,7 @@ async function adminUnlock(){
  finally{button.disabled=false;}
 }
 async function adminLock(){
- var cleared=await adminDb('delete');adminKey=null;adminRecent=[];adminChosen=null;adminEnvelope=null;adminControls();
+ var cleared=await adminDb('delete');adminKey=null;adminRecent={bid:[],card:[]};adminKind=null;adminChosen=null;el('admin-note').value='';el('admin-export').value='';adminControls();
  text('admin-config-status',cleared?'حالت سازنده خاموش شد.':'در این صفحه خاموش شد؛ برای حذف ماندگار، داده‌های همین سایت را از مرورگر پاک کنید.');
 }
 function adminCapture(idx,kind,choice,legal){
@@ -246,27 +246,51 @@ function adminCapture(idx,kind,choice,legal){
   won:state.players.map(function(x){return x.tricks;}),scores:state.teamScores.slice(),eights:state.teamEights.slice(),
   rules:{minBid:state.rules.minBid,eightThreshold:state.rules.eightThreshold,targetScore:state.rules.targetScore,
    enableEight:state.rules.enableEight,jokerLeadSuit:state.rules.jokerLeadSuit},dealer:state.dealer};
- adminRecent.unshift({v:v,label:'دور '+v.round+'، جایگاه '+(idx+1)+'، '+(kind==='card'?'دست '+v.handNumber+'، '+cardLabel(choice):'تعهد '+choice)});
- adminRecent.length=Math.min(8,adminRecent.length);adminControls();
+ var relation=p.team===state.players[0].team?'یار شما':'حریف';
+ var recent=adminRecent[kind];
+ recent.unshift({v:v,note:'',label:'دور '+v.round+'، '+relation+' (جایگاه '+(idx+1)+')، '+(kind==='card'?'دست '+v.handNumber+'، '+cardLabel(choice):'تعهد '+choice)});
+ recent.length=Math.min(kind==='bid'?12:8,recent.length);adminControls();
+}
+function adminClearExport(){
+ var field=el('admin-export');field.value='';field.classList.add('hidden');
+}
+function adminSaveNote(){
+ if(adminChosen){adminChosen.note=el('admin-note').value;el('admin-send').disabled=false;text('admin-status','');}
+ adminClearExport();
 }
 function adminSelect(i){
- adminChosen=adminRecent[i]||null;adminEnvelope=null;
- el('admin-note').value='';el('admin-export').value='';el('admin-export').classList.add('hidden');
- el('admin-send').disabled=false;text('admin-status','');
+ if(adminSending)return;
+ adminChosen=adminRecent[adminKind][i]||null;
+ el('admin-note').value=adminChosen?adminChosen.note:'';
+ el('admin-note').disabled=!adminChosen;el('admin-send').disabled=!adminChosen;el('admin-copy').disabled=!adminChosen;
+ adminClearExport();
+ text('admin-status',adminChosen?'':adminKind==='bid'?'هنوز تعهدی ثبت نشده. وقتی ربات تعهدش را اعلام کرد، دوباره این بخش را باز کنید.':'هنوز کارتی از ربات ثبت نشده است.');
+}
+function adminSetKind(kind){
+ if(adminSending||!Object.hasOwn(adminRecent,kind))return;
+ adminKind=kind;
+ for(var k of ['bid','card'])el('admin-tab-'+k).setAttribute('aria-pressed',String(k===kind));
+ text('admin-recent-label',kind==='bid'?'کدام تعهد ربات؟':'کدام کارت ربات؟');
+ var sel=el('admin-recent');sel.replaceChildren();
+ adminRecent[kind].forEach(function(r,i){var o=document.createElement('option');o.value=i;o.textContent=r.label;sel.appendChild(o);});
+ sel.disabled=!adminRecent[kind].length;
+ adminSelect(0);
 }
 function adminOpen(){
- if(!adminKey||!adminRecent.length||adminSending)return;
- var sel=el('admin-recent');sel.replaceChildren();
- adminRecent.forEach(function(r,i){var o=document.createElement('option');o.value=i;o.textContent=r.label;sel.appendChild(o);});
- adminSelect(0);
+ if(!adminKey||!(adminRecent.bid.length||adminRecent.card.length)||adminSending)return;
+ adminSetKind(state.phase==='bidding'||!adminRecent.card.length?'bid':'card');
  adminResume=!state.paused&&(state.phase==='playing'||state.phase==='bidding');
  if(adminResume){state.paused=true;clearWork();}
- el('admin-report').classList.remove('hidden');sel.focus();
+ el('admin-report').classList.remove('hidden');el('admin-tab-'+adminKind).focus();
 }
 function adminClose(){
  if(adminSending)return;
- el('admin-report').classList.add('hidden');adminChosen=null;adminEnvelope=null;
+ el('admin-report').classList.add('hidden');adminChosen=null;adminClearExport();
  if(adminResume){adminResume=false;resumeGame();}
+}
+function adminBusy(busy){
+ adminSending=busy;
+ for(var id of ['admin-recent','admin-note','admin-send','admin-copy','admin-tab-bid','admin-tab-card'])el(id).disabled=busy;
 }
 async function adminPack(){
  if(!adminKey||!adminChosen)throw Error('locked');
@@ -275,26 +299,40 @@ async function adminPack(){
  var sig=await crypto.subtle.sign(adminSigAlg,adminKey,fmt);
  return 'SPBOT1.'+adminB64(fmt)+'.'+adminB64(sig);
 }
+function adminReadable(p,chosen){
+ var note=chosen.note.trim().slice(0,480);
+ return 'گزارش شلم پیک: '+chosen.label+(note?'\nتوضیح: '+note:'')+'\n\nکد بررسی (لطفاً همراه متن بفرستید):\n'+p;
+}
 async function adminCopy(){
- if(adminSending)return;
+ if(adminSending||!adminChosen)return;
+ adminBusy(true);
+ var chosen=adminChosen,packed=adminPack().then(function(p){return adminReadable(p,chosen);});packed.catch(function(){});
  try{
-  var p=adminEnvelope||await adminPack();
-  try{await navigator.clipboard.writeText(p);text('admin-status','گزارش کپی شد؛ آن را در گفت‌وگوی خصوصی با دستیار بچسبانید.');}
-  catch(e){var field=el('admin-export');field.value=p;field.classList.remove('hidden');field.focus();field.select();text('admin-status','متن انتخاب شد؛ آن را کپی کرده و در گفت‌وگوی خصوصی بفرستید.');}
+  try{
+   if(typeof ClipboardItem!=='undefined'&&navigator.clipboard?.write){
+    await navigator.clipboard.write([new ClipboardItem({'text/plain':packed.then(function(t){return new Blob([t],{type:'text/plain'});})})]);
+   }else{await navigator.clipboard.writeText(await packed);}
+   text('admin-status','توضیح و کد بررسی کپی شد؛ هر دو را در گفت‌وگوی خصوصی بچسبانید.');
+  }catch(e){
+   var field=el('admin-export');field.value=await packed;field.classList.remove('hidden');field.focus();field.select();
+   text('admin-status','متن آماده است. روی آن نگه دارید، کپی کنید و در گفت‌وگوی خصوصی بفرستید.');
+  }
  }catch(e){text('admin-status','آماده‌سازی گزارش ممکن نشد.');}
+ finally{adminBusy(false);}
 }
 async function adminSend(){
  if(adminSending||!adminKey||!adminChosen)return;
- adminSending=true;el('admin-send').disabled=true;el('admin-recent').disabled=true;el('admin-note').disabled=true;
+ adminBusy(true);
+ var sent=false,hasNote=!!el('admin-note').value.trim();
  text('admin-status','در حال ارسال گزارش…');var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort();},12000);
  try{
-  adminEnvelope=await adminPack();
+  var envelope=await adminPack();
   var res=await fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-   body:JSON.stringify({subject:'Shelem Peak Bot Report',sender:'Shelem Peak Bot Report',project:'Shelem Peak',message:adminEnvelope}),signal:ctl.signal});
+   body:JSON.stringify({subject:'Shelem Peak Bot Report',sender:'Shelem Peak Bot Report',project:'Shelem Peak',message:envelope}),signal:ctl.signal});
   if(!res.ok)throw Error('transport');
-  text('admin-status','فرم گزارش را پذیرفت. تأیید دریافت دستیار جداگانه است.');
- }catch(e){el('admin-send').disabled=false;text('admin-status','دریافت گزارش تأیید نشد. می‌توانید دوباره بفرستید یا «کپی برای چت» را بزنید.');}
- finally{clearTimeout(timer);adminSending=false;el('admin-recent').disabled=false;el('admin-note').disabled=false;}
+  sent=true;text('admin-status',hasNote?'فرم گزارش و توضیح را پذیرفت. تأیید دریافت دستیار جداست.':'فرم گزارش را پذیرفت. تأیید دریافت دستیار جداست.');
+ }catch(e){text('admin-status','دریافت گزارش تأیید نشد. دوباره بفرستید یا «کپی برای چت» را بزنید.');}
+ finally{clearTimeout(timer);adminBusy(false);el('admin-send').disabled=sent;}
 }
 
 function hideScreens(){['welcome-screen','auth-screen','lobby-screen','customize-screen'].forEach(function(id){el(id).classList.add('hidden');});}
