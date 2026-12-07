@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-04-team-tactics-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-07-partnership-play-v2"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -288,6 +288,18 @@ function strongBotCard(idx,sorted){
  var stats=teamStats(p.team),remaining=Math.max(1,holding.length),need=Math.max(0,stats.bid-stats.won);
  var urgency=need/remaining;
  if(!winner){
+  // Draw outstanding trumps only when our top spade is protected by public
+  // evidence and we have a side winner to protect. Otherwise save spades.
+  var trumps=holding.filter(function(c){return c.type==='standard'&&c.suit==='SPADES';});
+  var outside=unseen.filter(function(c){return c.type==='standard'&&c.suit==='SPADES';});
+  var top=trumps.reduce(function(best,c){return !best||c.rank>best.rank?c:best;},null);
+  var side=sorted.find(function(c){return c.type==='standard'&&c.suit!=='SPADES'&&c.rank>=11&&
+   !unseen.some(function(x){return x.suit===c.suit&&x.rank>c.rank;})&&
+   enemies.some(function(seat){return voids[seat][c.suit]&&!voids[seat].SPADES;});});
+  if(top&&trumps.length>=2&&outside.length>0&&side&&
+     !outside.some(function(c){return c.rank>top.rank;})&&
+     !unseen.some(function(c){return c.type!=='standard';})&&
+     enemies.some(function(seat){return !voids[seat].SPADES;}))return top;
   var aces=sorted.filter(function(c){return c.type==='standard'&&c.suit!=='SPADES'&&c.rank===14;});
   var bosses=sorted.filter(function(c){
    return c.type==='standard'&&c.suit!=='SPADES'&&c.rank>=10&&
@@ -302,8 +314,15 @@ function strongBotCard(idx,sorted){
  }
  var winning=sorted.filter(function(c){return evaluateCardDominance(c,winner.card,lead)>0;});
  if(partnerLeads){
-  // When the partner is ahead, only cover a clearly exposed winner.
-  if(!enemies.length||!winning.length||urgency<.52)return discard();
+  // Protect an established winner or a trump by discarding a legal loser.
+  // Never apply this to an exposed partner with opponents still to act.
+  if(!enemies.length){
+   var safe=sorted.filter(function(c){return evaluateCardDominance(c,winner.card,lead)<=0;});
+   var drop=discard();
+   return !safe.length||safe.includes(drop)?drop:safe[0];
+  }
+  // With an opponent still to act, only cover a clearly exposed winner.
+  if(!winning.length||urgency<.52)return discard();
   var baseline=confidence(winner.card,lead);
   if(baseline>=.36)return discard();
   return winning.find(function(c){return c.type==='standard'&&confidence(c,lead)>=baseline+.58;})||discard();
@@ -472,7 +491,19 @@ function botProjectedCard(idx,options,fallback){
 function selectSmartBotCard(idx,moves){
  if(!moves.length)return null;
  var p=state.players[idx],black=moves.find(function(c){return c.type==='blackJoker';});
- if(black&&p.hand.length<=4&&state.trick.length)return black;
+ if(black&&p.hand.length<=4&&state.trick.length){
+  // Last to act in trick ten: a losing discard hands the lead to our
+  // partner. That makes our forced black joker legal on the next trick.
+  // Restrict the projection to those safe discards plus playing black now.
+  if(aiDifficulty==='hard'&&p.hand.length===4&&state.trick.length===3){
+   var current=trickWinner(state.trick);
+   if(current.playerId%2===p.team){
+    var defer=moves.filter(function(c){return c!==black&&evaluateCardDominance(c,current.card,state.leadSuit)<=0;});
+    if(defer.length)return botProjectedCard(idx,[black].concat(defer),black);
+   }
+  }
+  return black;
+ }
  if(aiDifficulty==='easy')return moves[Math.floor(Math.random()*moves.length)];
  function cost(c){return c.type==='colorJoker'?1000:c.type==='blackJoker'?900:c.suit==='SPADES'?100+c.rank:c.rank;}
  var sorted=moves.slice().sort(function(a,b){return cost(a)-cost(b);});

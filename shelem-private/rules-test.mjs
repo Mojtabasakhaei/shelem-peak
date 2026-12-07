@@ -161,3 +161,54 @@ test('projections run in live entry points and can change a tactical choice',()=
   assert(calls>20,file);assert(changes>2,file);
  }
 });
+
+test('strong bot saves black joker safely in a replayed eight contract',()=>{
+ const hands=[[34,37,45,31,53,19,33,28,1,7,52,44,38],[4,23,0,20,50,18,35,6,48,2,42,21,16],[9,36,11,14,24,46,32,40,39,10,41,30,25],[29,8,17,3,5,51,15,12,22,47,27,43,49]];
+ const tricks=[[34,35,36,27],[25,17,19,18],[41,49,45,48],[12,1,2,9],[3,7,6,10],[32,29,33,16],[31,4,30,43],[21,14,15,37],[50,46,47,44],[23,24,22]];
+ for(const file of ['../index.html','engine-source.html','public/offline.html']){
+  const c=engine(file),s=c.state;
+  const deck=new Map(Array.from(c.createFreshDeck(),x=>[c.botCardCode(x),x]));
+  c.startNewRoundCycle();s.phase='playing';s.currentTurn=0;
+  s.players.forEach((p,i)=>{p.hand=hands[i].map(x=>deck.get(x));p.bid=[4,2,4,3][i];});
+  for(const trick of tricks){
+   for(const id of trick)assert(c.executeMove(s.currentTurn,deck.get(id)));
+   if(s.trick.length===4)c.settleTrickWinner();
+  }
+  assert.equal(s.currentTurn,0);
+  assert.equal(c.trickWinner(s.trick).playerId,2);
+  const moves=c.getLegalMoves(0);
+  for(const difficulty of ['easy','medium']){
+   c.aiDifficulty=difficulty;
+   assert.equal(c.selectSmartBotCard(0,moves).id,'JOKER_BLACK');
+  }
+  c.aiDifficulty='hard';
+  // If the public history is unavailable, the previous safe behavior remains.
+  const history=s.botPlayed;s.botPlayed=[];
+  assert.equal(c.selectSmartBotCard(0,moves).id,'JOKER_BLACK');
+  s.botPlayed=history;
+  const card=c.selectSmartBotCard(0,moves);
+  assert.equal(card.id,'DIAMONDS_4',file);assert(c.executeMove(0,card));
+  c.settleTrickWinner();assert.equal(s.currentTurn,2);
+  assert(c.executeMove(2,deck.get(40)));assert(c.executeMove(3,deck.get(51)));
+  assert.deepEqual(Array.from(c.getLegalMoves(0),x=>x.id),['JOKER_BLACK']);
+  for(const id of [52,42,38,0,11,8,39,5,53,20]){
+   assert(c.executeMove(s.currentTurn,deck.get(id)));
+   if(s.trick.length===4)c.settleTrickWinner();
+  }
+  assert.equal(c.teamStats(0).won,8);
+  assert.equal(s.teamScores[0],80);assert.equal(s.teamEights[0],1);
+ }
+});
+
+test('with public proof, draw a lower trump to protect a side winner',()=>{
+ const c=engine('../index.html'),s=c.state,p=s.players[0];
+ const make=(s,r)=>card(s+'_'+r,'standard',s,r);
+ const ace=make('SPADES',14),low=make('SPADES',4),side=make('HEARTS',14);
+ p.hand=[ace,low,side,make('CLUBS',7)];s.trick=[];s.leadSuit=null;
+ s.botPlayed=[{playerId:1,lead:'HEARTS',card:make('DIAMONDS',4)},
+  {playerId:2,lead:'SPADES',card:card('JOKER_BLACK','blackJoker',null)},
+  {playerId:2,lead:'SPADES',card:card('JOKER_COLOR','colorJoker',null)}];
+ assert.equal(c.strongBotCard(0,p.hand).id,ace.id);
+ s.botPlayed.shift();
+ assert.equal(c.strongBotCard(0,p.hand).id,side.id);
+});
