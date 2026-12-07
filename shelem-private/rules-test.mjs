@@ -318,3 +318,21 @@ test('card report retains named public plays for that selected hand, including l
   assert(!JSON.stringify(rec.v).includes('نمونه'));assert.equal(rec.v.table.length,2);
  }
 });
+
+test('strong follows low without spending a side honour it cannot win with against the opposing ace',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state,p=s.players[2];
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  for(const suit of ['CLUBS','DIAMONDS','HEARTS']){
+   const mk=(rank)=>cards[suit+'_'+rank],sid=suit==='CLUBS'?'DIAMONDS':'CLUBS';
+   p.hand=[mk(11),mk(9),mk(8),mk(6),mk(4),cards[sid+'_13'],cards.SPADES_10,cards.SPADES_3];
+   s.phase='playing';s.blackJokerPlayed=false;s.leadSuit=suit;s.players.forEach(p=>{p.bid=3;p.tricks=0;});
+   s.trick=[{playerId:1,card:mk(14)}];s.botPlayed=s.trick.map(e=>({...e,lead:suit}));
+   const pick=()=>c.selectSmartBotCard(2,c.getLegalMoves(2)).id;
+   assert.equal(pick(),suit+'_4');
+   s.trick[0].card=mk(5);assert.equal(pick(),suit+'_6');
+   s.trick[0].card=mk(14);s.blackJokerPlayed=true;p.hand.push(cards.JOKER_COLOR);
+   assert.equal(pick(),'JOKER_COLOR');
+  }
+ }
+});

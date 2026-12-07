@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-07-admin-named-trick-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-07-preserve-side-honours-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -597,7 +597,16 @@ function strongBotCard(idx,sorted){
   if(baseline>=.36)return discard();
   return winning.find(function(c){return c.type==='standard'&&confidence(c,lead)>=baseline+.58;})||discard();
  }
- if(!winning.length)return discard();
+ if(!winning.length){
+  // When an opposing side ace has beaten every legal card, follow low
+  // instead of letting the off-suit discard heuristic spend a side honour.
+  if(holding.length>=7&&lead!=='SPADES'&&winner.card.type==='standard'&&
+     winner.card.suit===lead&&winner.card.rank===14){
+   var follow=sorted.filter(function(c){return c.type==='standard'&&c.suit===lead;});
+   if(follow.length>1&&follow[0].rank<=8&&follow[follow.length-1].rank>=11)return follow[0];
+  }
+  return discard();
+ }
  var lowest=winning[0];
  if(!enemies.length||urgency<.61||lowest.type!=='standard')return lowest;
  var floor=confidence(lowest,lead);
