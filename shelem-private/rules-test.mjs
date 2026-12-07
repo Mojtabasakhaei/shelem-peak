@@ -238,3 +238,36 @@ test('strong third seat spends the doubleton side ace over a low opening lead, n
   }
  }
 });
+
+test('in solo Strong, the human partner’s five gets at least three without changing other bids',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state,p=s.players[2],opp=s.players[3];
+  const cards=c.createFreshDeck();
+  const weak=Array.from(cards).filter(x=>x.type==='standard'&&x.suit!=='SPADES'&&x.rank<9).slice(0,13);
+  p.hand=weak;opp.hand=weak.slice();
+  c.setAiDifficulty('hard');s.players[0].bid=5;s.players[1].bid=5;
+  assert.equal(c.calculateBotBid(p),3);
+  assert.equal(c.calculateBotBid(opp),2);
+  s.players[0].bid=4;assert.equal(c.calculateBotBid(p),2);s.players[0].bid=5;
+  s.rules.enableEight=false;assert.equal(c.calculateBotBid(p),2);s.rules.enableEight=true;
+  s.rules.eightThreshold=9;assert.equal(c.calculateBotBid(p),2);s.rules.eightThreshold=8;
+  s.serverMode=true;assert.equal(c.calculateBotBid(p),2);s.serverMode=false;
+  for(const level of ['medium','easy']){
+   c.setAiDifficulty(level);assert.equal(c.calculateBotBid(p),2);
+  }
+  c.setAiDifficulty('hard');
+  p.hand=Array.from(cards).filter(x=>x.suit==='SPADES'||x.type!=='standard').slice(0,13);
+  assert(c.calculateBotBid(p)>3);
+ }
+});
+
+test('bid report preselects the partner in the newest recorded round, not an earlier deal',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file);
+  const rec=(seat,round)=>({v:{seat,round},label:'fixture',note:''});
+  c.adminRecent.bid=[rec(3,4),rec(2,4),rec(1,4),rec(2,3)];
+  c.adminSetKind('bid');assert.equal(c.adminChosen.v.seat,2);assert.equal(c.adminChosen.v.round,4);
+  c.adminSelect(0);assert.equal(c.adminChosen.v.seat,3);
+  c.adminRecent.bid.unshift(rec(1,5));c.adminSetKind('bid');assert.equal(c.adminChosen.v.round,5);
+ }
+});

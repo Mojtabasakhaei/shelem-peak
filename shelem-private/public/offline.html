@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-07-third-seat-ace-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-07-partner-five-plus-three-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -274,7 +274,13 @@ function adminSetKind(kind){
  var sel=el('admin-recent');sel.replaceChildren();
  adminRecent[kind].forEach(function(r,i){var o=document.createElement('option');o.value=i;o.textContent=r.label;sel.appendChild(o);});
  sel.disabled=!adminRecent[kind].length;
- adminSelect(0);
+ var choice=0;
+ if(kind==='bid'&&adminRecent.bid.length){
+  var latest=adminRecent.bid[0].v.round;
+  var teammate=adminRecent.bid.findIndex(function(r){return r.v.round===latest&&r.v.seat===(state.players[0].id+2)%4;});
+  if(teammate>=0)choice=teammate;
+ }
+ sel.value=String(choice);adminSelect(choice);
 }
 function adminOpen(){
  if(!adminKey||!(adminRecent.bid.length||adminRecent.card.length)||adminSending)return;
@@ -376,6 +382,9 @@ function calculateBotBid(p){
  var bid=Math.floor(estimate+(hard?.65+comeback:aiDifficulty==='easy'?-.5:.3));
  if(partner.bid>=state.rules.minBid){
   var needed=state.rules.eightThreshold-partner.bid;
+  // Solo Strong: back the human partner's five with at least three, as requested.
+  if(hard&&!state.serverMode&&p.isBot&&partner.id===0&&!partner.isBot&&partner.bid===5&&
+     state.rules.enableEight&&state.rules.eightThreshold===8)bid=Math.max(bid,3);
   if(state.rules.enableEight&&needed>=state.rules.minBid&&needed<=estimate+(hard?.28+comeback*.5:.65))bid=Math.max(bid,needed);
   // Only chase the 200-point exact-ten contract on credible holdings.
   var toTen=10-partner.bid;
