@@ -372,3 +372,24 @@ test('strong looks ahead earlier only with public evidence of a void and at most
   assert.equal(go().id,'HEARTS_3');assert.equal(calls,1);
  }
 });
+
+test('strong third seat uses the king beneath its ace to deny a cheap opening overtake',()=>{
+ for(const file of ['../index.html','public/offline.html']){
+  const c=engine(file),s=c.state,p=s.players[2];
+  const cards=Object.fromEntries(c.createFreshDeck().map(x=>[x.id,x]));
+  for(const suit of ['CLUBS','DIAMONDS','HEARTS']){
+   const side=suit==='CLUBS'?'DIAMONDS':'CLUBS';
+   const mk=(k,r)=>cards[k+'_'+r];
+   p.hand=[mk(suit,14),mk(suit,13),mk(suit,10),mk(suit,7),cards.SPADES_4,cards.JOKER_BLACK,
+      ...[4,6,7,8,11,12,13].map(r=>mk(side,r))];
+   s.phase='playing';s.blackJokerPlayed=false;s.leadSuit=suit;s.players.forEach(p=>{p.bid=2;p.tricks=0;});
+   s.trick=[[0,4],[1,6]].map(([playerId,rank])=>({playerId,card:mk(suit,rank)}));
+   s.botPlayed=s.trick.map(e=>({...e,lead:suit}));
+   const pick=()=>c.selectSmartBotCard(2,c.getLegalMoves(2)).id;
+   c.setAiDifficulty('hard');assert.equal(pick(),suit+'_13');
+   c.setAiDifficulty('medium');assert.equal(pick(),suit+'_7');
+   c.setAiDifficulty('hard');p.hand[p.hand.indexOf(mk(suit,14))]=mk(side,14);
+   assert.equal(pick(),suit+'_7');
+  }
+ }
+});

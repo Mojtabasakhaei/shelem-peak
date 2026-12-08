@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="shelem-release" content="2026-12-07-partnership-planning-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
+<meta name="shelem-release" content="2026-12-08-third-seat-king-v1"><title>شلم پیک - Shelem Peak</title><meta name="author" content="مجتبی سخایی"><meta name="copyright" content="تمامی حقوق مادی و معنوی شلم پیک محفوظ است."><meta name="theme-color" content="#051a08">
 <style>
 :root{--bg-felt:radial-gradient(circle at center,#1b5e20,#0d3813 85%,#051a08);--gold:#f59e0b;--gold-glow:#f59e0b66;--danger:#dc2626;--card-bg:#fff;--text-main:#f8fafc;--card-back-style:repeating-linear-gradient(45deg,#b91c1c 0,#b91c1c 4px,#f87171 4px,#f87171 8px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{height:100%;background:#051a08}body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:#051a08;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text-main);display:flex;flex-direction:column;min-height:0}.hidden{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -572,6 +572,18 @@ function strongBotCard(idx,sorted){
   return discard();
  }
  var winning=sorted.filter(function(c){return evaluateCardDominance(c,winner.card,lead)>0;});
+ // Third to act on a low side-suit opening from partner: if the
+ // opponent has overtaken, use the lower of our two top honours to
+ // secure the trick against any follower, retaining ace and black joker.
+ if(holding.length===13&&turns.length===2&&lead!=='SPADES'&&urgency<.61&&
+    turns[0].playerId%2===p.team&&!partnerLeads&&
+    turns.every(function(e){return e.card.type==='standard'&&e.card.suit===lead&&e.card.rank<=7;})&&
+    winning.some(function(c){return c.type==='standard'&&c.suit===lead&&c.rank<=8;})&&
+    holding.some(function(c){return c.type==='blackJoker';})&&
+    holding.filter(function(c){return c.type==='standard'&&c.suit==='SPADES';}).length<=2){
+  var king=winning.find(function(c){return c.type==='standard'&&c.suit===lead&&c.rank===13;});
+  if(king&&holding.some(function(c){return c.type==='standard'&&c.suit===lead&&c.rank===14;}))return king;
+ }
  // On a low opening lead from partner, cash a doubleton side ace
  // in third seat to avoid giving away the lead for a cheap overtake.
  if(holding.length===13&&(state.botPlayed||[]).length<=2){
